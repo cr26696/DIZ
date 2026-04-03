@@ -1,26 +1,49 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
 
 public class BattleLogPanel : MonoBehaviour
 {
     [Header("ScrollView References")]
-    public Transform content;  // ScrollView 的 Content 对象（Viewport 下的子物体）
+    [Tooltip("ScrollView 的 Content 对象（Viewport 下的子物体）")]
+    public Transform content;
     
     [Header("Log Prefab")]
-    public GameObject logEntryPrefab;  // 日志条目预制体（使用 TextMeshProUGUI）
+    [Tooltip("日志条目预制体（使用 TextMeshProUGUI）")]
+    public GameObject logEntryPrefab;
+
+    [Header("Settings")]
+    [Tooltip("最大保留的日志条数，超过后会复用最旧的记录")]
+    public int maxLogEntries = 20;
 
     // 单例模式
     public static BattleLogPanel Instance { get; private set; }
 
+    // 用于维护日志顺序的列表（对象池）
+    private List<GameObject> _logEntries = new List<GameObject>();
+    
+    // 当前已创建的日志条目数量
+    private int _currentCount = 0;
+
+    // 提取魔法数字为常量
+    private const float SCROLLBAR_WIDTH = 30f;
+    private const float TEXT_PADDING = 20f;
+
     void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        
         Instance = this;
     }
 
     void Start()
     {
-        // Add 5 test log entries
+        // 添加测试日志
         AddLogEntry("Battle Started!");
         AddLogEntry("Player used Attack Card, dealt 2 damage to enemy!");
         AddLogEntry("Enemy took damage, remaining HP: 18/20");
@@ -29,13 +52,9 @@ public class BattleLogPanel : MonoBehaviour
     }
 
     /// <summary>
-    /// 向 ScrollView 的 Content 中添加一条日志
+    /// 向 ScrollView 的 Content 中添加一条日志（使用对象池复用）
     /// </summary>
     /// <param name="message">日志内容</param>
-    // 提取魔法数字为常量
-    private const float SCROLLBAR_WIDTH = 30f;
-    private const float TEXT_PADDING = 20f;
-    
     public void AddLogEntry(string message)
     {
         // 验证必需的对象是否已设置
@@ -51,32 +70,65 @@ public class BattleLogPanel : MonoBehaviour
             return;
         }
 
-        // 创建新的日志条目，并设置父节点为 Content
-        GameObject newEntry = Instantiate(logEntryPrefab, content);
+        GameObject targetEntry;
         
-        // 重置本地位置，确保正确排列
-        RectTransform rectTransform = newEntry.GetComponent<RectTransform>();
-        if (rectTransform != null)
+        // 如果已达到最大数量，移除最旧的条目并复用它
+        if (_currentCount >= maxLogEntries)
         {
-            rectTransform.localPosition = Vector3.zero;
-            rectTransform.localRotation = Quaternion.identity;
-            rectTransform.localScale = Vector3.one;
+            // 获取最旧的日志条目（列表的第一个）
+            GameObject oldestEntry = _logEntries[0];
             
-            // 设置锚点，让条目宽度填满父容器
-            rectTransform.anchorMin = new Vector2(0, 1);  // 左上角
-            rectTransform.anchorMax = new Vector2(1, 1);  // 右上角
-            rectTransform.pivot = new Vector2(0, 1);      // 以左上角为轴
+            // 从列表中移除
+            _logEntries.RemoveAt(0);
             
-            // 设置宽度为父容器宽度减去滚动条宽度
-            rectTransform.sizeDelta = new Vector2(-SCROLLBAR_WIDTH, 0);
+            // 移动到列表末尾（作为最新的）
+            _logEntries.Add(oldestEntry);
+            
+            // 设置其父节点为 content（确保在层级中也是最后一个）
+            oldestEntry.transform.SetAsLastSibling();
+            
+            targetEntry = oldestEntry;
+            
+            Debug.Log($"[对象池] 复用日志条目：{message}");
         }
         else
         {
-            Debug.LogWarning("日志预制体缺少 RectTransform 组件！");
+            // 创建新的日志条目
+            targetEntry = Instantiate(logEntryPrefab, content);
+            _currentCount++;
+            _logEntries.Add(targetEntry);
+            
+            // 重置本地位置，确保正确排列
+            RectTransform rectTransform = targetEntry.GetComponent<RectTransform>();
+            if (rectTransform != null)
+            {
+                rectTransform.localPosition = Vector3.zero;
+                rectTransform.localRotation = Quaternion.identity;
+                rectTransform.localScale = Vector3.one;
+                
+                // 设置锚点，让条目宽度填满父容器
+                rectTransform.anchorMin = new Vector2(0, 1);
+                rectTransform.anchorMax = new Vector2(1, 1);
+                rectTransform.pivot = new Vector2(0, 1);
+                rectTransform.sizeDelta = new Vector2(-SCROLLBAR_WIDTH, 0);
+            }
+            else
+            {
+                Debug.LogWarning("日志预制体缺少 RectTransform 组件！");
+            }
         }
         
+        // 更新日志内容
+        UpdateLogEntry(targetEntry, message);
+    }
+
+    /// <summary>
+    /// 更新日志条目的文本内容
+    /// </summary>
+    private void UpdateLogEntry(GameObject entry, string message)
+    {
         // 在子对象中查找 TextMeshProUGUI 组件并设置文本
-        TextMeshProUGUI textComponent = newEntry.GetComponentInChildren<TextMeshProUGUI>(true);
+        TextMeshProUGUI textComponent = entry.GetComponentInChildren<TextMeshProUGUI>(true);
         if (textComponent != null)
         {
             textComponent.text = message;
@@ -95,7 +147,7 @@ public class BattleLogPanel : MonoBehaviour
             }
             
             // 强制立即重建布局，确保新条目正确显示
-            LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(entry.GetComponent<RectTransform>());
         }
         else
         {
