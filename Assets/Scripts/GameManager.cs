@@ -197,18 +197,30 @@ public class GameManager : MonoBehaviour
     protected virtual void OnPlayerTurnStart()
     {
         Debug.Log("玩家回合开始");
-        // 恢复玩家 AP
+        
+        // 1. 恢复玩家 AP
         SetPlayerAP(maxPlayerAP);
         
-        // 更新 UI
+        // 2. 发牌（每回合 3 张牌）
+        if (CardDealer.Instance != null)
+        {
+            CardDealer.Instance.DealCardsForTurn();
+        }
+        else
+        {
+            Debug.LogWarning("CardDealer 未找到，无法发牌！");
+        }
+        
+        // 3. 更新 UI
         if (battleInfo.Instance != null)
         {
             battleInfo.Instance.UpdateAllText();
         }
         
+        // 4. 添加战斗日志（英文）
         if (BattleLogPanel.Instance != null)
         {
-            BattleLogPanel.Instance.AddLogEntry("Player turn started.");
+            BattleLogPanel.Instance.AddLogEntry("Player turn started. Drew 3 cards.");
         }
     }
 
@@ -218,12 +230,32 @@ public class GameManager : MonoBehaviour
     protected virtual void OnEnemyTurnStart()
     {
         Debug.Log("敌人回合开始");
+        
+        // TODO: 在这里添加敌人 AI 逻辑
+        
         if (BattleLogPanel.Instance != null)
         {
             BattleLogPanel.Instance.AddLogEntry("Enemy turn started.");
         }
         
-        // TODO: 在这里添加敌人 AI 逻辑
+        // 模拟敌人回合结束（暂时用固定时间延迟，后续改为实际 AI 逻辑）
+        Invoke(nameof(EndEnemyTurn), 0.2f);
+    }
+
+    /// <summary>
+    /// 结束敌人回合，切换回玩家回合
+    /// </summary>
+    private void EndEnemyTurn()
+    {
+        Debug.Log("敌人回合结束，切换回玩家回合");
+        
+        if (BattleLogPanel.Instance != null)
+        {
+            BattleLogPanel.Instance.AddLogEntry("Enemy turn ended.");
+        }
+        
+        // 切换回玩家回合（会触发 OnPlayerTurnStart 自动发牌）
+        SetGameState(GameState.PlayerTurn);
     }
 
     /// <summary>

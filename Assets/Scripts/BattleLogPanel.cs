@@ -32,11 +32,22 @@ public class BattleLogPanel : MonoBehaviour
     /// 向 ScrollView 的 Content 中添加一条日志
     /// </summary>
     /// <param name="message">日志内容</param>
+    // 提取魔法数字为常量
+    private const float SCROLLBAR_WIDTH = 30f;
+    private const float TEXT_PADDING = 20f;
+    
     public void AddLogEntry(string message)
     {
+        // 验证必需的对象是否已设置
         if (content == null)
         {
             Debug.LogError("Content 未设置！请在 Inspector 中绑定 ScrollView 的 Content 对象（位于 Viewport 下）");
+            return;
+        }
+        
+        if (logEntryPrefab == null)
+        {
+            Debug.LogError("日志预制体未设置！请在 Inspector 中绑定 logEntryPrefab");
             return;
         }
 
@@ -56,8 +67,12 @@ public class BattleLogPanel : MonoBehaviour
             rectTransform.anchorMax = new Vector2(1, 1);  // 右上角
             rectTransform.pivot = new Vector2(0, 1);      // 以左上角为轴
             
-            // 设置宽度为父容器宽度减去滚动条宽度（约 20-30 像素）
-            rectTransform.sizeDelta = new Vector2(-30, 0);
+            // 设置宽度为父容器宽度减去滚动条宽度
+            rectTransform.sizeDelta = new Vector2(-SCROLLBAR_WIDTH, 0);
+        }
+        else
+        {
+            Debug.LogWarning("日志预制体缺少 RectTransform 组件！");
         }
         
         // 在子对象中查找 TextMeshProUGUI 组件并设置文本
@@ -73,21 +88,14 @@ public class BattleLogPanel : MonoBehaviour
                 // 设置文本组件也填满父容器
                 textRect.anchorMin = Vector2.zero;
                 textRect.anchorMax = Vector2.one;
-                textRect.sizeDelta = new Vector2(-20, 0); // 左右各留 10 像素边距
+                textRect.sizeDelta = new Vector2(-TEXT_PADDING, 0); // 左右边距
                 textRect.localPosition = Vector3.zero;
                 textRect.localRotation = Quaternion.identity;
                 textRect.localScale = Vector3.one;
             }
             
-            // 强制刷新 TextMeshProUGUI 的网格和布局
-            textComponent.ForceMeshUpdate();
-            
-            // 获取外层的 RectTransform 并标记为需要重建布局
-            RectTransform containerRect = textComponent.rectTransform.parent as RectTransform;
-            if (containerRect != null)
-            {
-                LayoutRebuilder.MarkLayoutForRebuild(containerRect);
-            }
+            // 强制立即重建布局，确保新条目正确显示
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rectTransform);
         }
         else
         {
