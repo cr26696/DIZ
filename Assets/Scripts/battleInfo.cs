@@ -1,6 +1,9 @@
 using UnityEngine;
 using TMPro;
 
+/// <summary>
+/// 战斗信息显示 - 仅负责从 GameManager 读取数据并更新 UI 显示
+/// </summary>
 public class battleInfo : MonoBehaviour
 {
     [Header("UI References")]
@@ -8,47 +11,52 @@ public class battleInfo : MonoBehaviour
     public TextMeshProUGUI ApText;           // 玩家 AP 显示
     public TextMeshProUGUI EnemyHPText;      // 敌人 HP 显示
 
-    [Header("Battle Stats")]
-    public int playerHP = 10;     // 玩家当前 HP
-    public int playerMaxHP = 10;  // 玩家最大 HP
-    public int playerAP = 3;      // 玩家当前 AP
-    public int playerMaxAP = 3;   // 玩家最大 AP
-    public int enemyHP = 20;      // 敌人当前 HP
-    public int enemyMaxHP = 20;   // 敌人最大 HP
-
     void Start()
     {
         // 初始化显示
         UpdateAllText();
     }
 
-    // 更新所有文本显示
+    /// <summary>
+    /// 更新所有文本显示（从 GameManager 读取数据）
+    /// </summary>
     public void UpdateAllText()
     {
-        if (HpText != null) HpText.text = $"HP: {playerHP}/{playerMaxHP}";
-        if (ApText != null) ApText.text = $"AP: {playerAP}/{playerMaxAP}";
-        if (EnemyHPText != null) EnemyHPText.text = $"Enemy HP: {enemyHP}/{enemyMaxHP}";
+        if (GameManager.Instance == null) return;
+        
+        if (HpText != null) 
+            HpText.text = $"HP: {GameManager.Instance.playerHP}/{GameManager.Instance.playerMaxHP}";
+        if (ApText != null) 
+            ApText.text = $"AP: {GameManager.Instance.playerAP}/{GameManager.Instance.maxPlayerAP}";
+        if (EnemyHPText != null) 
+            EnemyHPText.text = $"Enemy HP: {GameManager.Instance.enemyHP}/{GameManager.Instance.enemyMaxHP}";
     }
 
-    // 更新玩家 HP
-    public void UpdatePlayerHP(int amount)
+    /// <summary>
+    /// 更新玩家 HP 显示
+    /// </summary>
+    public void UpdateHPText()
     {
-        playerHP = Mathf.Clamp(playerHP + amount, 0, playerMaxHP);
-        if (HpText != null) HpText.text = $"HP: {playerHP}/{playerMaxHP}";
+        if (GameManager.Instance == null || HpText == null) return;
+        HpText.text = $"HP: {GameManager.Instance.playerHP}/{GameManager.Instance.playerMaxHP}";
     }
 
-    // 更新玩家 AP
-    public void UpdatePlayerAP(int amount)
+    /// <summary>
+    /// 更新玩家 AP 显示
+    /// </summary>
+    public void UpdateAPText()
     {
-        playerAP = Mathf.Clamp(playerAP + amount, 0, playerMaxAP);
-        if (ApText != null) ApText.text = $"AP: {playerAP}/{playerMaxAP}";
+        if (GameManager.Instance == null || ApText == null) return;
+        ApText.text = $"AP: {GameManager.Instance.playerAP}/{GameManager.Instance.maxPlayerAP}";
     }
 
-    // 更新敌人 HP
-    public void UpdateEnemyHP(int amount)
+    /// <summary>
+    /// 更新敌人 HP 显示
+    /// </summary>
+    public void UpdateEnemyHPText()
     {
-        enemyHP = Mathf.Clamp(enemyHP + amount, 0, enemyMaxHP);
-        if (EnemyHPText != null) EnemyHPText.text = $"Enemy HP: {enemyHP}/{enemyMaxHP}";
+        if (GameManager.Instance == null || EnemyHPText == null) return;
+        EnemyHPText.text = $"Enemy HP: {GameManager.Instance.enemyHP}/{GameManager.Instance.enemyMaxHP}";
     }
 
     // 获取单例实例（方便其他脚本调用）
