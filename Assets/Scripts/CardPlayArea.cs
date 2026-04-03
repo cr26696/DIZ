@@ -44,6 +44,10 @@ public class CardPlayArea : MonoBehaviour, IDropHandler
                 Debug.Log("未知的卡牌类型");
                 break;
         }
+        
+        // 卡牌效果执行成功后，销毁卡牌对象
+        Destroy(eventData.pointerDrag.gameObject);
+        Debug.Log("卡牌已使用并销毁");
     }
 
     /// <summary>

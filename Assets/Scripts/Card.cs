@@ -18,6 +18,8 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     public int healValue = 2;      // 治疗值（仅支援牌使用）
 
     private CanvasGroup canvasGroup;
+    private Vector3 originalPosition;  // 记录原始位置
+    private Transform originalParent;  // 记录原始父对象
 
     void Awake()
     {
@@ -27,6 +29,10 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        // 记录原始位置和父对象
+        originalPosition = transform.position;
+        originalParent = transform.parent;
+        
         canvasGroup.blocksRaycasts = false;
         Debug.Log("Begin Drag");
     }
@@ -40,5 +46,26 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     {
         canvasGroup.blocksRaycasts = true;
         Debug.Log("End Drag");
+        
+        // 检查是否成功放置到目标区域
+        // 如果没有有效的放置目标，则回到原始位置
+        if (eventData.pointerCurrentRaycast.gameObject == null || 
+            !eventData.pointerCurrentRaycast.gameObject.GetComponent<CardPlayArea>())
+        {
+            ReturnToOriginalPosition();
+        }
+    }
+
+    /// <summary>
+    /// 回到拖拽开始时的原始位置
+    /// </summary>
+    public void ReturnToOriginalPosition()
+    {
+        if (originalParent != null)
+        {
+            transform.SetParent(originalParent);
+        }
+        transform.position = originalPosition;
+        Debug.Log("回到原始位置");
     }
 }
