@@ -1,0 +1,60 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild[s]?/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Asset meta data should be tracked
+!/[Aa]ssets/**/*.meta
+!/[Pp]ackages/**/*.meta
+!/[Pp]roject[Ss]ettings/**/*.meta
+
+# IDE and Editor files
+# Visual Studio / Rider
+.vs/
+.gradle/
+ExportedObj/
+.consulo/
+.idea/
+*.sln
+*.csproj
+*.unityproj
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity cache / local configuration files
+*.pidb
+*.userprefs
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Addressables / build artifacts
+ServerData/
+
+# Additional Unity specific files
+/[Aa]ssets/*.gismetadata
+
+# Backup files
+*.orig
+*.backup
+*.meta
+*.psd
+*.png
+*.txt
+*.asset
+*.ttf
+
+Assets/TextMesh Pro/*
+Assets/Plugins/*

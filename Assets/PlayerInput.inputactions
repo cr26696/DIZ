@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "name": "PlayerInput",
+    "maps": [
+        {
+            "name": "actionMap1",
+            "id": "20cd4b46-2887-4ebb-be29-ce8709a8f8da",
+            "actions": [
+                {
+                    "name": "DeletAction",
+                    "type": "Button",
+                    "id": "e2c9247e-ac9a-4586-b01c-7e455856d626",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "0a18d344-e890-4b8f-aef8-a30bb4780e0f",
+                    "path": "<Keyboard>/delete",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "DeletAction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
