@@ -50,11 +50,12 @@ ServerData/
 *.orig
 *.backup
 *.meta
+*.asset
 *.psd
 *.png
 *.txt
-*.asset
 *.ttf
+# *.prefab
 
 Assets/TextMesh Pro/*
 Assets/Plugins/*
