@@ -56,7 +56,7 @@ public class BattleLogPanel : MonoBehaviour
             rectTransform.anchorMax = new Vector2(1, 1);  // 右上角
             rectTransform.pivot = new Vector2(0, 1);      // 以左上角为轴
             
-            // 设置宽度为父容器宽度减去滚动条宽度（约 30 像素）
+            // 设置宽度为父容器宽度减去滚动条宽度（约 20-30 像素）
             rectTransform.sizeDelta = new Vector2(-30, 0);
         }
         
@@ -65,12 +65,7 @@ public class BattleLogPanel : MonoBehaviour
         if (textComponent != null)
         {
             textComponent.text = message;
-            // 启用富文本支持（如果需要），并确保换行符被正确处理
-            textComponent.richText = true; 
-            // 确保文本溢出模式为换行
-            textComponent.enableWordWrapping = true;
-            textComponent.overflowMode = TextOverflowModes.Overflow;
-
+            
             // 设置 TextMeshProUGUI 的 RectTransform
             RectTransform textRect = textComponent.rectTransform;
             if (textRect != null)
@@ -78,14 +73,20 @@ public class BattleLogPanel : MonoBehaviour
                 // 设置文本组件也填满父容器
                 textRect.anchorMin = Vector2.zero;
                 textRect.anchorMax = Vector2.one;
-                // 增加水平内边距以确保文本不贴边，促进正确换行计算
-                textRect.sizeDelta = new Vector2(-20, 0); 
+                textRect.sizeDelta = new Vector2(-20, 0); // 左右各留 10 像素边距
                 textRect.localPosition = Vector3.zero;
                 textRect.localRotation = Quaternion.identity;
                 textRect.localScale = Vector3.one;
-                
-                // 强制立即更新文本布局，确保换行计算正确
-                LayoutRebuilder.ForceRebuildLayoutImmediate(textRect);
+            }
+            
+            // 强制刷新 TextMeshProUGUI 的网格和布局
+            textComponent.ForceMeshUpdate();
+            
+            // 获取外层的 RectTransform 并标记为需要重建布局
+            RectTransform containerRect = textComponent.rectTransform.parent as RectTransform;
+            if (containerRect != null)
+            {
+                LayoutRebuilder.MarkLayoutForRebuild(containerRect);
             }
         }
         else
