@@ -9,14 +9,25 @@ public class CardPlayArea : MonoBehaviour, IDropHandler
         // 获取拖拽的卡牌对象
         Card draggedCard = eventData.pointerDrag.GetComponent<Card>();
         
-        if (draggedCard == null) return;
-
-        if (battleInfo.Instance != null && battleInfo.Instance.playerAP < draggedCard.apCost)
+        if (draggedCard == null)
         {
             Debug.Log("拖拽的对象不是卡牌");
             return;
         }
-        
+
+        // 检测玩家当前 AP 是否足够
+        if (battleInfo.Instance != null && battleInfo.Instance.playerAP < draggedCard.apCost)
+        {
+            Debug.Log($"AP 不足！需要 {draggedCard.apCost}，当前只有 {battleInfo.Instance.playerAP}");
+            
+            // 在战斗日志中提示（英文）
+            if (BattleLogPanel.Instance != null)
+            {
+                BattleLogPanel.Instance.AddLogEntry($"Not enough AP! Need {draggedCard.apCost}, but only have {battleInfo.Instance.playerAP}.");
+            }
+            return;
+        }
+
         // 根据卡牌类型调用对应效果
         switch (draggedCard.cardType)
         {
