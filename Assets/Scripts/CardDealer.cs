@@ -10,9 +10,11 @@ public class CardDealer : MonoBehaviour
     [Tooltip("手牌区域的父节点（BottomPanel_HandAreat）")]
     public Transform handAreaParent;
     
-    [Header("Card Prefabs")]
-    [Tooltip("行动牌预制体")]
-    public ActionCard actionCardPrefab;
+    [Header("Data Source Configuration")]
+    [Tooltip("数据源实例（自动查找或手动指定）")]
+    public ICardDataSource dataSource;
+    
+    private CardFactory _cardFactory;
     
     /// <summary>
     /// 单例实例
@@ -47,8 +49,30 @@ public class CardDealer : MonoBehaviour
 
     void Start()
     {
+        // 初始化数据源和工厂
+        InitializeDataSource();
+        
         // 游戏开始时发一次牌
         DealCardsForTurn();
+    }
+    
+    /// <summary>
+    /// 初始化数据源和卡牌工厂
+    /// </summary>
+    private void InitializeDataSource()
+    {
+        // 1. 如果未手动指定数据源，创建默认的 SO 数据源
+        if (dataSource == null)
+        {
+            var soDataSource = new ScriptableObjectDataSource();
+            soDataSource.PreloadAll();
+            dataSource = soDataSource;
+            Debug.Log("[CardDealer] 使用默认 ScriptableObjectDataSource");
+        }
+        
+        // 2. 创建卡牌工厂
+        _cardFactory = new CardFactory(dataSource);
+        Debug.Log("[CardDealer] 卡牌工厂初始化完成");
     }
 
     /// <summary>
@@ -62,93 +86,76 @@ public class CardDealer : MonoBehaviour
             return;
         }
         
-        // 1. 清空现有手牌
-        ClearHandArea();
-        
-        // 2. 生成各类型的行动卡各一张
-        SpawnActionCardWithType(ActionType.Attack, "攻击行动卡");
-        SpawnActionCardWithType(ActionType.Heal, "治疗行动卡");
-        SpawnActionCardWithType(ActionType.Move, "移动行动卡");
-        SpawnActionCardWithType(ActionType.Equip, "装备行动卡");
-        
-        Debug.Log($"已为本回合发放 4 张不同类型的行动卡");
-    }
-
-    /// <summary>
-    /// 生成指定类型的行动卡
-    /// </summary>
-    private void SpawnActionCardWithType(ActionType actionType, string cardName)
-    {
-        if (actionCardPrefab == null)
+        if (_cardFactory == null)
         {
-            Debug.LogError("ActionCard Prefab 未设置！");
+            Debug.LogError("CardFactory 未初始化！");
             return;
         }
         
-        // 实例化卡牌
-        ActionCard newCard = Instantiate(actionCardPrefab, handAreaParent);
+        // 1. 清空现有手牌
+        ClearHandArea();
         
-        // 重置局部坐标和旋转
-        newCard.transform.localPosition = Vector3.zero;
-        newCard.transform.localRotation = Quaternion.identity;
-        newCard.transform.localScale = Vector3.one;
+        // 2. 从数据源加载并发放卡牌（示例：发放所有 Action 类型卡牌）
+        var actionCards = dataSource.LoadAllCardsByCategory<ActionData>(CardCategory.Action);
         
-        // 初始化卡牌数据
-        if (newCard.Data == null)
+        Debug.Log($"[CardDealer] 找到 {actionCards.Count} 张 Action 卡牌数据");
+        
+        if (actionCards.Count == 0)
         {
-            newCard.GetType().GetField("data", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                ?.SetValue(newCard, new ActionData());
+            Debug.LogWarning("[CardDealer] 未找到任何 Action 卡牌数据，使用测试数据");
+            // TODO: 临时fallback，后期移除
+            SpawnTestCards();
+            return;
         }
         
-        var data = newCard.Data;
-        data.CardId = $"action_{actionType.ToString().ToLower()}";
-        data.CardName = cardName;
-        data.ActionType = actionType;
-        data.ApCost = 1;
-        
-        // 根据类型设置特定属性
-        switch (actionType)
+        // 3. 根据数据创建卡牌对象
+        int spawnedCount = 0;
+        int failedCount = 0;
+        foreach (var cardData in actionCards)
         {
-            case ActionType.Attack:
-                data.DamageValue = 5;
-                break;
-            case ActionType.Heal:
-                data.HealValue = 3;
-                break;
-            case ActionType.Move:
-                data.MoveRange = 3;
-                break;
-            case ActionType.Equip:
-                data.EquipmentId = "equip_sword_001";
-                break;
+            string spriteName = cardData.CardImage != null ? cardData.CardImage.name : "null";
+            Debug.Log($"[CardDealer] 尝试创建卡牌: {cardData.CardId} - {cardData.CardName}, Sprite={spriteName}");
+            var card = _cardFactory.CreateCard(cardData.CardId, handAreaParent);
+            if (card != null)
+            {
+                spawnedCount++;
+                var img = card.GetComponent<UnityEngine.UI.Image>();
+                string finalSprite = img?.sprite != null ? img.sprite.name : "null";
+                Debug.Log($"[CardDealer] ✓ 成功创建: {cardData.CardId}, Image.sprite={finalSprite}");
+            }
+            else
+            {
+                failedCount++;
+                Debug.LogError($"[CardDealer] ✗ 创建失败: {cardData.CardId}");
+            }
         }
         
-        Debug.Log($"[CardDealer] 生成行动卡: {data.CardName}, 类型: {data.ActionType}");
+        Debug.Log($"[CardDealer] 发牌完成 - 成功: {spawnedCount}, 失败: {failedCount}");
+
+    }
+    
+    /// <summary>
+    /// 生成测试卡牌（临时方案，后期移除）
+    /// </summary>
+    private void SpawnTestCards()
+    {
+        // TODO: 这里应该从预制体创建卡牌，但由于子类 Start() 被注释，暂时跳过
+        Debug.LogWarning("[CardDealer] 测试卡牌功能暂未实现，等待阶段二.5 修复子类");
     }
 
     /// <summary>
-    /// 清空手牌区域的所有卡牌
+    /// 清空手牌区域
     /// </summary>
-    public void ClearHandArea()
+    private void ClearHandArea()
     {
         if (handAreaParent == null) return;
         
-        // 遍历所有子对象并销毁
+        // 销毁所有子对象
         for (int i = handAreaParent.childCount - 1; i >= 0; i--)
         {
-            Transform child = handAreaParent.GetChild(i);
-            
-            // 如果是运行时生成的卡牌，则销毁
-            #if UNITY_EDITOR
-            if (!UnityEditor.PrefabUtility.IsPartOfPrefabAsset(child.gameObject))
-            {
-                Destroy(child.gameObject);
-            }
-            #else
-            Destroy(child.gameObject);
-            #endif
+            Destroy(handAreaParent.GetChild(i).gameObject);
         }
         
-        Debug.Log("手牌区域已清空");
+        Debug.Log("[CardDealer] 手牌区域已清空");
     }
 }

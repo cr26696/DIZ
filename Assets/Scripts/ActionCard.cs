@@ -8,17 +8,18 @@ public class ActionCard : Card<ActionData>
 {
     void Start()
     {
-        // 如果 Inspector 中没有赋值数据，创建默认数据
-        if (data == null)
+        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        if (Data == null)
         {
-            data = new ActionData();
-            data.CardId = "action_default";
-            data.CardName = "默认行动";
-            data.ActionType = ActionType.Attack;
-            data.ApCost = 1;
-            data.DamageValue = 5;
+            var defaultData = new ActionData();
+            defaultData.CardId = "action_default";
+            defaultData.CardName = "默认行动";
+            defaultData.ActionType = ActionType.Attack;
+            defaultData.ApCost = 1;
+            defaultData.DamageValue = 5;
+            InitializeWithData(defaultData);
         }
         
-        Debug.Log($"[ActionCard] 初始化: {data.CardName}, 类型={data.ActionType}, AP消耗={data.ApCost}");
+        Debug.Log($"[ActionCard] 初始化: {Data.CardName}, 类型={Data.ActionType}, AP消耗={Data.ApCost}");
     }
 }

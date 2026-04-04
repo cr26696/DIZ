@@ -8,21 +8,22 @@ public class EnemyCard : Card<EnemyData>
 {
     void Start()
     {
-        // 如果 Inspector 中没有赋值数据，创建默认数据
-        if (data == null)
+        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        if (Data == null)
         {
-            data = new EnemyData();
-            data.CardId = "enemy_default";
-            data.CardName = "默认敌人";
-            data.MaxHp = 100;
-            data.CurrentHp = 100;
-            data.Attack = 10;
-            data.Defense = 5;
+            var defaultData = new EnemyData();
+            defaultData.CardId = "enemy_default";
+            defaultData.CardName = "默认敌人";
+            defaultData.MaxHp = 100;
+            defaultData.CurrentHp = 100;
+            defaultData.Attack = 10;
+            defaultData.Defense = 5;
+            InitializeWithData(defaultData);
         }
         
-        Debug.Log($"[EnemyCard] 初始化: {data.CardName}, HP={data.CurrentHp}/{data.MaxHp}, 攻击力={data.Attack}");
+        Debug.Log($"[EnemyCard] 初始化: {Data.CardName}, HP={Data.CurrentHp}/{Data.MaxHp}, 攻击力={Data.Attack}");
     }
-    
+
     /// <summary>
     /// 检查是否为敌人卡牌（用于类型判断）
     /// </summary>

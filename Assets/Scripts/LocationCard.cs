@@ -8,16 +8,17 @@ public class LocationCard : Card<SceneData>
 {
     void Start()
     {
-        // 如果 Inspector 中没有赋值数据，创建默认数据
-        if (data == null)
+        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        if (Data == null)
         {
-            data = new SceneData();
-            data.CardId = "location_default";
-            data.CardName = "默认场景";
-            data.SceneName = "未知地点";
-            data.VisitCost = 0;
+            var defaultData = new SceneData();
+            defaultData.CardId = "location_default";
+            defaultData.CardName = "默认场景";
+            defaultData.SceneName = "未知地点";
+            defaultData.VisitCost = 0;
+            InitializeWithData(defaultData);
         }
         
-        Debug.Log($"[LocationCard] 初始化: {data.CardName}, 场景={data.SceneName}");
+        Debug.Log($"[LocationCard] 初始化: {Data.CardName}, 场景={Data.SceneName}");
     }
 }

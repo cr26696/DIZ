@@ -31,7 +31,9 @@ public abstract class CardData
     [SerializeField] private string cardId;             // 卡牌唯一标识符（用于配置加载）
     [SerializeField] private string cardName;           // 卡牌显示名称
     [SerializeField] private CardCategory category;     // 卡牌大类
-    [SerializeField] private Sprite cardImage;          // 卡牌图片资源（可选，后期可从 Resources 动态加载）
+    [SerializeField] private string description;        // 卡牌描述文本
+    [SerializeField] private Sprite cardImage;          // 卡牌图片资源（SO直拖，Editor专用）
+    [SerializeField] private string iconKey;            // 图片资源键（JSON使用，运行时动态加载）
     
     /// <summary>
     /// 卡牌唯一标识符
@@ -61,12 +63,47 @@ public abstract class CardData
     }
     
     /// <summary>
+    /// 卡牌描述文本
+    /// </summary>
+    public string Description 
+    { 
+        get => description ?? string.Empty; 
+        set => description = value ?? string.Empty; 
+    }
+    
+    /// <summary>
     /// 卡牌图片资源
     /// </summary>
     public Sprite CardImage 
     { 
         get => cardImage; 
         set => cardImage = value; 
+    }
+    
+    /// <summary>
+    /// 图片资源键（用于JSON序列化/动态加载）
+    /// </summary>
+    public string IconKey 
+    { 
+        get => iconKey; 
+        set => iconKey = value ?? string.Empty; 
+    }
+    
+    /// <summary>
+    /// 获取卡牌图片（懒加载双轨制：优先SO直拖，降级Resources加载）
+    /// </summary>
+    public Sprite GetSprite()
+    {
+        // 优先级1: SO直拖的Sprite
+        if (cardImage != null) return cardImage;
+        
+        // 优先级2: 通过iconKey动态加载
+        if (!string.IsNullOrEmpty(iconKey))
+        {
+            return Resources.Load<Sprite>(iconKey);
+        }
+        
+        return null;
     }
     
     /// <summary>
@@ -77,6 +114,7 @@ public abstract class CardData
         cardId = string.Empty;
         cardName = "未命名卡牌";
         category = CardCategory.Action; // 默认值，子类应覆盖
+        description = string.Empty;
         cardImage = null;
     }
     

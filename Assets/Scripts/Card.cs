@@ -147,23 +147,79 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 /// </summary>
 public abstract class Card<TData> : Card where TData : CardData
 {
-    [SerializeField] protected TData data;  // 卡牌数据（由子类或 Inspector 赋值）
+    [SerializeField] private TData _data;  // 卡牌数据（私有字段，通过方法注入）
     
     /// <summary>
     /// 卡牌数据访问器（只读）
     /// </summary>
-    public TData Data => data;
+    public TData Data 
+    { 
+        get 
+        {
+            if (_data == null)
+            {
+                Debug.LogWarning($"[Card<{typeof(TData).Name}>] 数据未初始化，卡牌ID: {gameObject.name}");
+            }
+            return _data; 
+        }
+    }
     
-    public override CardCategory Category => data != null ? data.Category : CardCategory.Action;
-    public override string CardId => data != null ? data.CardId : "unknown";
-    public override string CardName => data != null ? data.CardName : "未命名卡牌";
+    public override CardCategory Category => _data != null ? _data.Category : CardCategory.Action;
+    public override string CardId => _data != null ? _data.CardId : "unknown";
+    public override string CardName => _data != null ? _data.CardName : "未命名卡牌";
+    
+    /// <summary>
+    /// 通过外部注入的数据初始化卡牌（推荐方式）
+    /// </summary>
+    /// <param name="data">已加载的卡牌数据</param>
+    public void InitializeWithData(TData data)
+    {
+        if (data == null)
+        {
+            Debug.LogError($"[Card<{typeof(TData).Name}>] 尝试初始化空数据");
+            return;
+        }
+        
+        _data = data;
+        InitializeCard();  // 触发子类初始化逻辑
+    }
     
     protected override void InitializeCard()
     {
-        // 如果数据未赋值，创建默认实例（方便编辑器调试）
-        if (data == null)
+        // 如果数据未赋值，创建默认实例（兼容旧代码，标记为过时）
+        if (_data == null)
         {
-            data = System.Activator.CreateInstance<TData>();
+            Debug.LogWarning($"[Card<{typeof(TData).Name}>] 未通过 InitializeWithData 初始化，使用默认数据（仅用于编辑器调试）");
+            _data = System.Activator.CreateInstance<TData>();
+        }
+        
+        // 加载并设置卡牌图片
+        LoadAndSetCardImage();
+    }
+    
+    /// <summary>
+    /// 从数据源加载卡牌图片并设置到 UI Image 组件
+    /// </summary>
+    protected void LoadAndSetCardImage()
+    {
+        var imageComponent = GetComponent<UnityEngine.UI.Image>();
+        if (imageComponent == null)
+        {
+            Debug.LogWarning($"[Card] 缺少 Image 组件，无法设置图片: {name}");
+            return;
+        }
+        
+        var sprite = Data.GetSprite();
+        if (sprite != null)
+        {
+            imageComponent.sprite = sprite;
+            Debug.Log($"[Card] 成功加载图片: {Data.CardId} -> {sprite.name}");
+        }
+        else
+        {
+            Debug.LogWarning($"[Card] 未找到图片资源: {Data.CardId}, IconKey={Data.IconKey}");
+            // 可选：设置默认占位图
+            // imageComponent.sprite = Resources.Load<Sprite>("Sprites/Cards/placeholder");
         }
     }
 }
