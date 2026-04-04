@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
     // 卡牌类型枚举
     public enum CardType
@@ -34,7 +34,7 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         originalParent = transform.parent;
         
         canvasGroup.blocksRaycasts = false;
-        Debug.Log("Begin Drag");
+        // Debug.Log("Begin Drag");
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -45,14 +45,70 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
     public void OnEndDrag(PointerEventData eventData)
     {
         canvasGroup.blocksRaycasts = true;
-        Debug.Log("End Drag");
+        // Debug.Log("End Drag");
         
-        // 检查是否成功放置到目标区域
+        // 检查是否成功放置到目标区域或目标卡牌
         // 如果没有有效的放置目标，则回到原始位置
-        if (eventData.pointerCurrentRaycast.gameObject == null || 
-            !eventData.pointerCurrentRaycast.gameObject.GetComponent<CardPlayArea>())
+        bool droppedOnValidTarget = false;
+        
+        if (eventData.pointerCurrentRaycast.gameObject != null)
+        {
+            // 检查是否放置到 CardPlayArea
+            if (eventData.pointerCurrentRaycast.gameObject.GetComponent<CardPlayArea>() != null)
+            {
+                droppedOnValidTarget = true;
+            }
+            // 检查是否放置到其他卡牌（包括敌人卡牌）
+            else if (eventData.pointerCurrentRaycast.gameObject.GetComponent<Card>() != null)
+            {
+                droppedOnValidTarget = true;
+            }
+        }
+        
+        if (!droppedOnValidTarget)
         {
             ReturnToOriginalPosition();
+        }
+    }
+
+    /// <summary>
+    /// 当其他卡牌被拖拽并放置到这张卡牌上时触发
+    /// </summary>
+    public void OnDrop(PointerEventData eventData)
+    {
+        // 获取拖拽的源卡牌
+        Card draggedCard = eventData.pointerDrag?.GetComponent<Card>();
+        
+        if (draggedCard == null)
+        {
+            return;
+        }
+        
+        if (draggedCard == this)
+        {
+            return;
+        }
+        
+        // 查找 CardInteractionManager
+        CardInteractionManager interactionManager = FindObjectOfType<CardInteractionManager>();
+        if (interactionManager == null)
+        {
+            Debug.LogError("[Card.OnDrop] 未找到 CardInteractionManager 实例！");
+            return;
+        }
+        
+        // 委托给 CardInteractionManager 处理交互
+        bool result = interactionManager.ProcessInteraction(draggedCard, this);
+        
+        if (result)
+        {
+            // 交互成功，销毁拖拽的卡牌
+            Destroy(draggedCard.gameObject);
+        }
+        else
+        {
+            // 交互失败，返回原位
+            draggedCard.ReturnToOriginalPosition();
         }
     }
 
