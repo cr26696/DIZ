@@ -22,6 +22,8 @@ public class ScriptableObjectDataSource : ICardDataSource
         {
             if (so.Data != null && !string.IsNullOrEmpty(so.Data.CardId))
             {
+                // 强制修正 Category，确保与 SO 类型一致
+                so.Data.Category = CardCategory.Action;
                 _cache[so.Data.CardId] = so.Data;
             }
         }
@@ -32,20 +34,24 @@ public class ScriptableObjectDataSource : ICardDataSource
         {
             if (so.Data != null && !string.IsNullOrEmpty(so.Data.CardId))
             {
+                // 强制修正 Category
+                so.Data.Category = CardCategory.Enemy;
                 _cache[so.Data.CardId] = so.Data;
             }
         }
         
         // 加载所有 SceneCardSO
-        var sceneSOs = Resources.LoadAll<SceneCardSO>("CardData/Scenes");
+        var sceneSOs = Resources.LoadAll<SceneCardSO>("CardData/Locations");
         foreach (var so in sceneSOs)
         {
             if (so.Data != null && !string.IsNullOrEmpty(so.Data.CardId))
             {
+                // 强制修正 Category
+                so.Data.Category = CardCategory.Location;
                 _cache[so.Data.CardId] = so.Data;
             }
         }
-        
+        // TODO add Map SO
         Debug.Log($"[ScriptableObjectDataSource] 预加载完成，共 {_cache.Count} 张卡牌");
     }
     

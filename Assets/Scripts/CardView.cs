@@ -19,13 +19,13 @@ public class CardView : MonoBehaviour
 
     [Header("Specific Stats (Optional)")]
     [Tooltip("行动卡消耗值")]
-    public TextMeshProUGUI costText;
+    public TextMeshProUGUI actionCostText;
     
     [Tooltip("敌人卡攻击力")]
-    public TextMeshProUGUI attackText;
+    public TextMeshProUGUI enemyAttackText;
     
     [Tooltip("敌人卡生命值")]
-    public TextMeshProUGUI healthText;
+    public TextMeshProUGUI enemyHealthText;
 
     void Awake()
     {
@@ -60,16 +60,18 @@ public class CardView : MonoBehaviour
 
         if (descriptionText != null)
             descriptionText.text = data.Description;
-
+        
+        //TODO 添加新类型特殊属性刷新
         // 2. 刷新特有属性（根据数据类型判断）
-        if (data is ActionData actionData && costText != null)
+        if (data is ActionData actionData && actionCostText != null)
         {
-            costText.text = $"Cost: {actionData.ApCost}";
+            actionCostText.text = $"Cost: {actionData.ApCost}";
         }
         else if (data is EnemyData enemyData)
         {
-            if (attackText != null) attackText.text = enemyData.Attack.ToString();
-            if (healthText != null) healthText.text = enemyData.MaxHp.ToString();
+            if (enemyAttackText != null) enemyAttackText.text = enemyData.Attack.ToString();
+            if (enemyHealthText != null) enemyHealthText.text = enemyData.CurrentHp.ToString();
         }
+
     }
 }

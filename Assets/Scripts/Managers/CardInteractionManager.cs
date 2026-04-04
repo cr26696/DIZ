@@ -55,20 +55,6 @@ public class CardInteractionManager : MonoBehaviour
             return false;
         }
         
-        // 检查是否可以交互
-        bool canInteract = interaction.CanInteract(sourceCard, targetCard);
-        
-        if (canInteract)
-        {
-            // 执行交互
-            interaction.ExecuteInteraction(sourceCard, targetCard);
-            return true;
-        }
-        else
-        {
-            Debug.LogWarning($"[CardInteractionManager] 交互验证失败 - 源卡牌: {sourceCard.CardName}");
-        }
-        
-        return false;
+        return interaction.ExecuteInteraction(sourceCard, targetCard);
     }
 }

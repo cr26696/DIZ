@@ -51,7 +51,7 @@ public class CreateTestCardData : MonoBehaviour
         var sceneData = new SceneData();
         sceneData.CardId = "scene_forest";
         sceneData.CardName = "迷雾森林";
-        sceneData.Category = CardCategory.Scene;
+        sceneData.Category = CardCategory.Location;
         sceneData.Description = "充满危险的古老森林";
         sceneData.IconKey = ""; // 清空，依赖 SO 直拖的 Sprite
         sceneData.SceneName = "迷雾森林";

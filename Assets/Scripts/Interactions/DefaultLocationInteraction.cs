@@ -5,15 +5,16 @@ using UnityEngine;
 /// </summary>
 public class DefaultLocationInteraction : ICardInteraction
 {
-    public bool CanInteract(Card sourceCard, Card targetCard = null)
+    public bool validateInteract(Card sourceCard, Card targetCard = null)
     {
         // 场景卡通常作为目标或独立使用
         Debug.LogWarning("[DefaultLocationInteraction] 场景卡交互逻辑待实现");
         return false;
     }
     
-    public void ExecuteInteraction(Card sourceCard, Card targetCard = null)
+    public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
         Debug.LogError("[DefaultLocationInteraction] 尝试执行无效的场景卡交互");
+        return false;
     }
 }

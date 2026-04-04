@@ -64,7 +64,7 @@ public class CardObjectProvider : MonoBehaviour
             _prototypeCache[CardCategory.Enemy] = enemyCardPrototype;
         
         if (locationCardPrototype != null)
-            _prototypeCache[CardCategory.Scene] = locationCardPrototype;
+            _prototypeCache[CardCategory.Location] = locationCardPrototype;
         
         Debug.Log($"[CardObjectProvider] 已缓存 {_prototypeCache.Count} 个卡牌原型");
     }

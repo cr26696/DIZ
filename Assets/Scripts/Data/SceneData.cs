@@ -50,7 +50,7 @@ public class SceneData : CardData
     
     public SceneData()
     {
-        Category = CardCategory.Scene;
+        Category = CardCategory.Location;
         sceneName = "未命名场景";
         dropPoolIds = new List<string>();
         visitCost = 0;

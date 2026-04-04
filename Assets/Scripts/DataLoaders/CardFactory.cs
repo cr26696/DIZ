@@ -28,7 +28,7 @@ public class CardFactory
         // 实际使用时需确保预制体存在于 Resources/Prefabs/Cards/ 目录
         _prefabCache[CardCategory.Action] = Resources.Load<GameObject>("Prefabs/Cards/ActionCard");
         _prefabCache[CardCategory.Enemy] = Resources.Load<GameObject>("Prefabs/Cards/EnemyCard");
-        _prefabCache[CardCategory.Scene] = Resources.Load<GameObject>("Prefabs/Cards/LocationCard");
+        _prefabCache[CardCategory.Location] = Resources.Load<GameObject>("Prefabs/Cards/LocationCard");
         
         // 验证预制体是否加载成功
         foreach (var kvp in _prefabCache)
@@ -99,7 +99,7 @@ public class CardFactory
         else if (cardId.StartsWith("enemy_"))
             return CardCategory.Enemy;
         else if (cardId.StartsWith("scene_") || cardId.StartsWith("location_"))
-            return CardCategory.Scene;
+            return CardCategory.Location;
         
         // 默认尝试从数据源查询
         Debug.LogWarning($"[CardFactory] 无法从 ID 判断类别: {cardId}，默认为 Action");
@@ -137,7 +137,7 @@ public class CardFactory
                 }
                 break;
                 
-            case CardCategory.Scene:
+            case CardCategory.Location:
                 var locationCard = card as LocationCard;
                 if (locationCard != null)
                 {

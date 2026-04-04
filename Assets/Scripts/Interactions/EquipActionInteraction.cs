@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class EquipActionInteraction : ICardInteraction
 {
-    public bool CanInteract(Card sourceCard, Card targetCard = null)
+    public bool validateInteract(Card sourceCard, Card targetCard = null)
     {
         if (!(sourceCard is ActionCard actionCard))
             return false;
@@ -17,7 +17,7 @@ public class EquipActionInteraction : ICardInteraction
         return true;
     }
     
-    public void ExecuteInteraction(Card sourceCard, Card targetCard = null)
+    public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
         var actionCard = sourceCard as ActionCard;
         
@@ -36,5 +36,7 @@ public class EquipActionInteraction : ICardInteraction
         {
             BattleLogPanel.Instance.AddLogEntry($"Player used Equip Card: {actionCard.Data.CardName}");
         }
+        
+        return true;
     }
 }

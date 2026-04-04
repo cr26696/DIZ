@@ -49,20 +49,24 @@ public class GameManager : MonoBehaviour
     }
 
     [Header("Game Settings")]
-    public int maxPlayerAP = 3;  // 玩家最大 AP
+    public int maxPlayerAP = 3;  // 玩家最大 AP（仅作为默认值，实际从 PlayerCard.Data.MaxAp 读取）
     
     [Header("Current Game State")]
     public GameState currentGameState = GameState.PlayerTurn;  // 当前游戏状态
     
     [Header("Battle Data")]
-    // 玩家数据
-    public int playerHP = 10;
-    public int playerMaxHP = 10;
-    public int playerAP = 3;
-    
-    // 敌人数据
+    // 敌人数据（待迁移至 EnemyCard）
     public int enemyHP = 20;
     public int enemyMaxHP = 20;
+    
+    [Header("Player Card Reference")]
+    [Tooltip("玩家卡牌引用（自动查找或手动指定）")]
+    private PlayerCard playerCard;
+
+    /// <summary>
+    /// 获取玩家卡牌实例
+    /// </summary>
+    public PlayerCard PlayerCard => playerCard;
 
     /// <summary>
     /// 战斗结束事件
@@ -82,6 +86,29 @@ public class GameManager : MonoBehaviour
         // 可选：跨场景保持（如果需要的话）
         // DontDestroyOnLoad(gameObject);
     }
+    
+    void Start()
+    {
+        // 查找玩家卡牌
+        InitializePlayerCard();
+    }
+    
+    /// <summary>
+    /// 初始化玩家卡牌引用
+    /// </summary>
+    private void InitializePlayerCard()
+    {
+        playerCard = FindObjectOfType<PlayerCard>();
+        
+        if (playerCard == null)
+        {
+            Debug.LogWarning("[GameManager] 未找到 PlayerCard 实例，将使用旧的全局变量管理玩家数据");
+        }
+        else
+        {
+            Debug.Log($"[GameManager] 找到 PlayerCard: {playerCard.Data.CardName}, HP={playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
+        }
+    }
 
     #region Player Data Methods
     
@@ -91,15 +118,30 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerHP(int amount)
     {
-        int oldHP = playerHP;
-        playerHP = Mathf.Clamp(playerHP + amount, 0, playerMaxHP);
-        Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerHP}/{playerMaxHP}");
-        
-        // 检测玩家是否战败
-        if (playerHP == 0 && oldHP > 0)
+        if (playerCard != null && playerCard.Data != null)
         {
-            Debug.Log("玩家 HP 归零，战斗失败！");
-            TriggerBattleEnd(BattleResult.Defeat);
+            int oldHP = playerCard.Data.CurrentHp;
+            playerCard.Data.CurrentHp += amount;
+            
+            Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
+            
+            // 检测玩家是否战败
+            if (playerCard.Data.CurrentHp == 0 && oldHP > 0)
+            {
+                Debug.Log("玩家 HP 归零，战斗失败！");
+                TriggerBattleEnd(BattleResult.Defeat);
+            }
+            
+            // 刷新UI（如果有CardView）
+            CardView playerCardView = playerCard.GetComponent<CardView>();
+            if (playerCardView != null)
+            {
+                playerCardView.Refresh(playerCard.Data);
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法更新玩家 HP");
         }
     }
     
@@ -109,8 +151,15 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerAP(int amount)
     {
-        playerAP = Mathf.Clamp(playerAP + amount, 0, maxPlayerAP);
-        Debug.Log($"玩家 AP 变更：{amount:+#;-#;0}, 当前 AP: {playerAP}/{maxPlayerAP}");
+        if (playerCard != null && playerCard.Data != null)
+        {
+            playerCard.Data.CurrentAp += amount;
+            Debug.Log($"玩家 AP 变更：{amount:+#;-#;0}, 当前 AP: {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
+        }
+        else
+        {
+            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法更新玩家 AP");
+        }
     }
     
     /// <summary>
@@ -118,7 +167,14 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void SetPlayerHP(int value)
     {
-        playerHP = Mathf.Clamp(value, 0, playerMaxHP);
+        if (playerCard != null && playerCard.Data != null)
+        {
+            playerCard.Data.CurrentHp = value;
+        }
+        else
+        {
+            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法设置玩家 HP");
+        }
     }
     
     /// <summary>
@@ -126,7 +182,14 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void SetPlayerAP(int value)
     {
-        playerAP = Mathf.Clamp(value, 0, maxPlayerAP);
+        if (playerCard != null && playerCard.Data != null)
+        {
+            playerCard.Data.CurrentAp = value;
+        }
+        else
+        {
+            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法设置玩家 AP");
+        }
     }
     
     #endregion
@@ -198,29 +261,24 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void EndTurn()
     {
-        Debug.Log("【回合结束】正在处理回合结束逻辑...");
-        
-        // 1. 恢复玩家 AP 至最大值（使用 Clamp 确保数值合法）
+        //恢复玩家 AP 至最大值（使用 Clamp 确保数值合法）
         SetPlayerAP(maxPlayerAP);
         Debug.Log($"玩家 AP 已恢复至 {maxPlayerAP}");
         
-        // 2. 回合结束时扣除 2 点 HP（边界检查确保不小于 0）
-        UpdatePlayerHP(-2);
-        Debug.Log($"回合结束，玩家受到 2 点伤害，当前 HP: {playerHP}");
         
-        // 3. 切换游戏状态到敌人回合
+        //切换游戏状态到敌人回合
         SetGameState(GameState.EnemyTurn);
         
-        // 4. 更新 UI 显示
+        //更新 UI 显示
         if (battleInfo.Instance != null)
         {
             battleInfo.Instance.UpdateAllText();
         }
         
-        // 5. 添加战斗日志（英文）
+        //添加战斗日志
         if (BattleLogPanel.Instance != null)
         {
-            BattleLogPanel.Instance.AddLogEntry("Turn ended. Player AP restored to 3. Took 2 damage.");
+            BattleLogPanel.Instance.AddLogEntry("回合结束");
         }
         
         // 6. 可以在这里添加其他回合结束逻辑
@@ -294,15 +352,62 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("敌人回合开始");
         
-        // TODO: 在这里添加敌人 AI 逻辑
+        // 查找场景中所有敌人卡牌
+        EnemyCard[] enemies = FindObjectsByType<EnemyCard>(FindObjectsSortMode.None);
         
-        if (BattleLogPanel.Instance != null)
+        if (enemies == null || enemies.Length == 0)
         {
-            BattleLogPanel.Instance.AddLogEntry("Enemy turn started.");
+            Debug.LogWarning("[GameManager] 未找到任何敌人卡牌");
+            
+            if (BattleLogPanel.Instance != null)
+            {
+                BattleLogPanel.Instance.AddLogEntry("No enemies found.");
+            }
+            
+            EndEnemyTurn();
+            return;
         }
         
-        // 模拟敌人回合结束（暂时用固定时间延迟，后续改为实际 AI 逻辑）
-        Invoke(nameof(EndEnemyTurn), 0.2f);
+        Debug.Log($"[GameManager] 共 {enemies.Length} 个敌人，开始执行攻击");
+        
+        // 每个敌人对玩家进行攻击
+        int totalDamage = 0;
+        foreach (var enemy in enemies)
+        {
+            if (enemy != null && enemy.Data != null)
+            {
+                int damage = enemy.Data.Attack;
+                totalDamage += damage;
+                
+                Debug.Log($"[GameManager] 敌人 {enemy.Data.CardName} 造成 {damage} 点伤害");
+                
+                // 添加战斗日志
+                if (BattleLogPanel.Instance != null)
+                {
+                    BattleLogPanel.Instance.AddLogEntry($"{enemy.Data.CardName} 攻击 玩家 造成 {damage} 伤害!");
+                }
+            }
+        }
+        
+        // 对所有敌人的总伤害进行处理
+        if (totalDamage > 0)
+        {
+            UpdatePlayerHP(-totalDamage);
+            
+            if (BattleLogPanel.Instance != null)
+            {
+                BattleLogPanel.Instance.AddLogEntry($"Total damage taken: {totalDamage}");
+            }
+        }
+        
+        // 更新 UI
+        if (battleInfo.Instance != null)
+        {
+            battleInfo.Instance.UpdateAllText();
+        }
+        
+        // 延迟后结束敌人回合
+        Invoke(nameof(EndEnemyTurn), 0.5f);
     }
 
     /// <summary>
