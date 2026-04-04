@@ -11,10 +11,10 @@ GameObject:
   - component: {fileID: 307095510502557392}
   - component: {fileID: 8380902327463111897}
   - component: {fileID: 5898702023939851025}
-  - component: {fileID: 1324631563749877294}
   - component: {fileID: 6317436966610305606}
+  - component: {fileID: 1324631563749877294}
   m_Layer: 5
-  m_Name: ActionCard
+  m_Name: ActionHealTemplate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -3296362929794034626, guid: 7dde0c57331f0e44badce920dcb69647, type: 3}
+  m_Sprite: {fileID: -2893739014956287364, guid: 07fb0f8ad9bff2945a72b07ec2e9c46e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -77,18 +77,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &1324631563749877294
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3500261343243999706}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b04e8428117d40042bd57390123b7fbb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CardInfoViewer
 --- !u!114 &6317436966610305606
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -105,11 +93,24 @@ MonoBehaviour:
     cardId: 
     cardName: "\u672A\u547D\u540D\u5361\u724C"
     category: 1
+    description: 
     cardImage: {fileID: 0}
     iconKey: 
-    actionType: 0
+    actionType: 3
     apCost: 1
     damageValue: 5
     healValue: 0
     moveRange: 0
     equipmentId: 
+--- !u!114 &1324631563749877294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3500261343243999706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b04e8428117d40042bd57390123b7fbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardInfoViewer

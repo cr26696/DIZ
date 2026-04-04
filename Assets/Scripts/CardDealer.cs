@@ -14,8 +14,8 @@ public class CardDealer : MonoBehaviour
     [Tooltip("数据源实例（自动查找或手动指定）")]
     public ICardDataSource dataSource;
     
-    private CardFactory _cardFactory;
-    
+    private CardObjectProvider _cardProvider;
+
     /// <summary>
     /// 单例实例
     /// </summary>
@@ -70,9 +70,16 @@ public class CardDealer : MonoBehaviour
             Debug.Log("[CardDealer] 使用默认 ScriptableObjectDataSource");
         }
         
-        // 2. 创建卡牌工厂
-        _cardFactory = new CardFactory(dataSource);
-        Debug.Log("[CardDealer] 卡牌工厂初始化完成");
+        // 2. 获取卡牌对象提供者单例
+        _cardProvider = CardObjectProvider.Instance;
+        if (_cardProvider == null)
+        {
+            Debug.LogError("[CardDealer] 无法获取 CardObjectProvider 实例！");
+        }
+        else
+        {
+            Debug.Log("[CardDealer] 卡牌对象提供者初始化完成");
+        }
     }
 
     /// <summary>
@@ -86,7 +93,7 @@ public class CardDealer : MonoBehaviour
             return;
         }
         
-        if (_cardFactory == null)
+        if (_cardProvider == null)
         {
             Debug.LogError("CardFactory 未初始化！");
             return;
@@ -115,13 +122,11 @@ public class CardDealer : MonoBehaviour
         {
             string spriteName = cardData.CardImage != null ? cardData.CardImage.name : "null";
             Debug.Log($"[CardDealer] 尝试创建卡牌: {cardData.CardId} - {cardData.CardName}, Sprite={spriteName}");
-            var card = _cardFactory.CreateCard(cardData.CardId, handAreaParent);
+            
+            var card = _cardProvider.CreateObject(cardData, handAreaParent);
             if (card != null)
             {
                 spawnedCount++;
-                var img = card.GetComponent<UnityEngine.UI.Image>();
-                string finalSprite = img?.sprite != null ? img.sprite.name : "null";
-                Debug.Log($"[CardDealer] ✓ 成功创建: {cardData.CardId}, Image.sprite={finalSprite}");
             }
             else
             {

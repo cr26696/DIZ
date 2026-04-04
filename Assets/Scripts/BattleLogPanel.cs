@@ -44,11 +44,11 @@ public class BattleLogPanel : MonoBehaviour
     void Start()
     {
         // 添加测试日志
-        AddLogEntry("Battle Started!");
-        AddLogEntry("Player used Attack Card, dealt 2 damage to enemy!");
-        AddLogEntry("Enemy took damage, remaining HP: 18/20");
-        AddLogEntry("Player used Support Card, restored 2 HP");
-        AddLogEntry("Current AP: 2/3");
+        // AddLogEntry("Battle Started!");
+        // AddLogEntry("Player used Attack Card, dealt 2 damage to enemy!");
+        // AddLogEntry("Enemy took damage, remaining HP: 18/20");
+        // AddLogEntry("Player used Support Card, restored 2 HP");
+        // AddLogEntry("Current AP: 2/3");
     }
 
     /// <summary>

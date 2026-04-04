@@ -193,33 +193,6 @@ public abstract class Card<TData> : Card where TData : CardData
             _data = System.Activator.CreateInstance<TData>();
         }
         
-        // 加载并设置卡牌图片
-        LoadAndSetCardImage();
-    }
-    
-    /// <summary>
-    /// 从数据源加载卡牌图片并设置到 UI Image 组件
-    /// </summary>
-    protected void LoadAndSetCardImage()
-    {
-        var imageComponent = GetComponent<UnityEngine.UI.Image>();
-        if (imageComponent == null)
-        {
-            Debug.LogWarning($"[Card] 缺少 Image 组件，无法设置图片: {name}");
-            return;
-        }
-        
-        var sprite = Data.GetSprite();
-        if (sprite != null)
-        {
-            imageComponent.sprite = sprite;
-            Debug.Log($"[Card] 成功加载图片: {Data.CardId} -> {sprite.name}");
-        }
-        else
-        {
-            Debug.LogWarning($"[Card] 未找到图片资源: {Data.CardId}, IconKey={Data.IconKey}");
-            // 可选：设置默认占位图
-            // imageComponent.sprite = Resources.Load<Sprite>("Sprites/Cards/placeholder");
-        }
+        // 注意：UI 刷新逻辑已迁移至 CardView，此处不再处理显示相关逻辑
     }
 }
