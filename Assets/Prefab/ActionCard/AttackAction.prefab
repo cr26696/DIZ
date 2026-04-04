@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5898702023939851025}
   - component: {fileID: 6317436966610305606}
   m_Layer: 5
-  m_Name: shoot
+  m_Name: AttackAction
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

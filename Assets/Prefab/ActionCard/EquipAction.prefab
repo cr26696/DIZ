@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1657068363793825666
+--- !u!1 &3500261343243999706
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,24 +8,25 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3853226871401808186}
-  - component: {fileID: 8233535033773592152}
-  - component: {fileID: 829572197706827551}
-  - component: {fileID: 6256340003176224089}
+  - component: {fileID: 307095510502557392}
+  - component: {fileID: 8380902327463111897}
+  - component: {fileID: 5898702023939851025}
+  - component: {fileID: 6317436966610305606}
+  - component: {fileID: 1324631563749877294}
   m_Layer: 5
-  m_Name: observe
+  m_Name: EquipAction
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &3853226871401808186
+--- !u!224 &307095510502557392
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1657068363793825666}
+  m_GameObject: {fileID: 3500261343243999706}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -38,21 +39,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 150, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8233535033773592152
+--- !u!222 &8380902327463111897
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1657068363793825666}
+  m_GameObject: {fileID: 3500261343243999706}
   m_CullTransparentMesh: 1
---- !u!114 &829572197706827551
+--- !u!114 &5898702023939851025
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1657068363793825666}
+  m_GameObject: {fileID: 3500261343243999706}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -66,7 +67,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 6797561531472033135, guid: 2e281a0218bf8944e8433832dc29de45, type: 3}
+  m_Sprite: {fileID: -4069008616437971158, guid: abf89ad4441e75943baef3c824b3ab89, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -76,19 +77,38 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6256340003176224089
+--- !u!114 &6317436966610305606
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1657068363793825666}
+  m_GameObject: {fileID: 3500261343243999706}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eebca453ac89c484bb336738808931f1, type: 3}
+  m_Script: {fileID: 11500000, guid: 6750878dcefc59e4e9b779709a6c467a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Card
-  cardType: 1
-  apCost: 1
-  damageValue: 2
-  healValue: 2
+  m_EditorClassIdentifier: Assembly-CSharp::ActionCard
+  data:
+    cardId: 
+    cardName: "\u672A\u547D\u540D\u5361\u724C"
+    category: 1
+    cardImage: {fileID: 0}
+    actionType: 2
+    apCost: 1
+    damageValue: 5
+    healValue: 0
+    moveRange: 0
+    equipmentId: 
+--- !u!114 &1324631563749877294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3500261343243999706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b04e8428117d40042bd57390123b7fbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardInfoViewer

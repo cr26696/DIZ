@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// 行动卡牌 - 继承自 Card<ActionData>，持有行动专属数据
 /// </summary>
+[RequireComponent(typeof(CardInfoViewer))]
 public class ActionCard : Card<ActionData>
 {
     void Start()

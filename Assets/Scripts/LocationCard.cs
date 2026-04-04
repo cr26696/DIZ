@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// 场景卡牌 - 继承自 Card<SceneData>，持有场景专属数据
 /// </summary>
+[RequireComponent(typeof(CardInfoViewer))]
 public class LocationCard : Card<SceneData>
 {
     void Start()

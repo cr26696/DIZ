@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// 敌人卡牌 - 继承自 Card<EnemyData>，持有敌人专属数据
 /// </summary>
+[RequireComponent(typeof(CardInfoViewer))]
 public class EnemyCard : Card<EnemyData>
 {
     void Start()
