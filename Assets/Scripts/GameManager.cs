@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 /// <summary>
 /// 游戏管理器 - 负责管理游戏回合、玩家状态等核心逻辑
@@ -14,6 +15,16 @@ public class GameManager : MonoBehaviour
         PlayerTurn,     // 玩家回合
         EnemyTurn,      // 敌人回合
         GameOver        // 游戏结束
+    }
+
+    /// <summary>
+    /// 战斗结果枚举
+    /// </summary>
+    public enum BattleResult
+    {
+        None,       // 无结果
+        Victory,    // 玩家获胜
+        Defeat      // 玩家失败（敌人获胜）
     }
 
     private static GameManager _instance;
@@ -53,6 +64,11 @@ public class GameManager : MonoBehaviour
     public int enemyHP = 20;
     public int enemyMaxHP = 20;
 
+    /// <summary>
+    /// 战斗结束事件
+    /// </summary>
+    public event Action<BattleResult> OnBattleEnded;
+
     void Awake()
     {
         // 单例模式：确保场景中只有一个 GameManager 实例
@@ -75,8 +91,16 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerHP(int amount)
     {
+        int oldHP = playerHP;
         playerHP = Mathf.Clamp(playerHP + amount, 0, playerMaxHP);
         Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerHP}/{playerMaxHP}");
+        
+        // 检测玩家是否战败
+        if (playerHP == 0 && oldHP > 0)
+        {
+            Debug.Log("玩家 HP 归零，战斗失败！");
+            TriggerBattleEnd(BattleResult.Defeat);
+        }
     }
     
     /// <summary>
@@ -115,8 +139,16 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdateEnemyHP(int amount)
     {
+        int oldHP = enemyHP;
         enemyHP = Mathf.Clamp(enemyHP + amount, 0, enemyMaxHP);
         Debug.Log($"敌人 HP 变更：{amount:+#;-#;0}, 当前 HP: {enemyHP}/{enemyMaxHP}");
+        
+        // 检测敌人是否被击败
+        if (enemyHP == 0 && oldHP > 0)
+        {
+            Debug.Log("敌人 HP 归零，战斗胜利！");
+            TriggerBattleEnd(BattleResult.Victory);
+        }
     }
     
     /// <summary>
@@ -128,6 +160,37 @@ public class GameManager : MonoBehaviour
     }
     
     #endregion
+
+    /// <summary>
+    /// 触发战斗结束事件
+    /// </summary>
+    private void TriggerBattleEnd(BattleResult result)
+    {
+        // 如果游戏已经结束，不再重复触发
+        if (currentGameState == GameState.GameOver)
+        {
+            return;
+        }
+        
+        // 切换到游戏结束状态
+        SetGameState(GameState.GameOver);
+        
+        // 触发事件
+        OnBattleEnded?.Invoke(result);
+        
+        // 记录战斗日志
+        string logMessage = result switch
+        {
+            BattleResult.Victory => "🎉 战斗胜利！你击败了敌人！",
+            BattleResult.Defeat => "💀 战斗失败！你被打倒了...",
+            _ => "战斗结束"
+        };
+        
+        if (BattleLogPanel.Instance != null)
+        {
+            BattleLogPanel.Instance.AddLogEntry(logMessage);
+        }
+    }
 
     /// <summary>
     /// 结束当前回合

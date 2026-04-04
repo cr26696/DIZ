@@ -55,6 +55,7 @@ ServerData/
 *.png
 *.txt
 *.ttf
+*.otf
 # *.prefab
 
 Assets/TextMesh Pro/*
