@@ -1,27 +1,31 @@
 using UnityEngine;
 
 /// <summary>
-/// 敌人卡牌 - 继承自Card基类，自动获得拖拽和接受拖拽的能力
+/// 敌人卡牌 - 继承自 Card<EnemyData>，持有敌人专属数据
 /// </summary>
-public class EnemyCard : Card
+public class EnemyCard : Card<EnemyData>
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // 可以在这里设置敌人卡牌的特定属性
-        Debug.Log($"[EnemyCard] 敌人卡牌初始化: {name}");
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
+        // 如果 Inspector 中没有赋值数据，创建默认数据
+        if (data == null)
+        {
+            data = new EnemyData();
+            data.CardId = "enemy_default";
+            data.CardName = "默认敌人";
+            data.MaxHp = 100;
+            data.CurrentHp = 100;
+            data.Attack = 10;
+            data.Defense = 5;
+        }
         
+        Debug.Log($"[EnemyCard] 初始化: {data.CardName}, HP={data.CurrentHp}/{data.MaxHp}, 攻击力={data.Attack}");
     }
     
     /// <summary>
-    /// 检查是否为敌人卡牌的方法（保留向后兼容）
+    /// 检查是否为敌人卡牌（用于类型判断）
     /// </summary>
-    public new bool IsEnemyCard()
+    public bool IsEnemyCard()
     {
         return true;
     }

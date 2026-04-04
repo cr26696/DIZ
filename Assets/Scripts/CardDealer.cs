@@ -11,18 +11,8 @@ public class CardDealer : MonoBehaviour
     public Transform handAreaParent;
     
     [Header("Card Prefabs")]
-    [Tooltip("攻击牌预制体")]
-    public Card attackCardPrefab;
-    
     [Tooltip("行动牌预制体")]
-    public Card actionCardPrefab;
-    
-    [Tooltip("支援牌预制体")]
-    public Card supportCardPrefab;
-    
-    [Header("Deal Settings")]
-    [Tooltip("每回合发放的卡牌数量")]
-    public int cardsPerTurn = 3;
+    public ActionCard actionCardPrefab;
     
     /// <summary>
     /// 单例实例
@@ -75,45 +65,65 @@ public class CardDealer : MonoBehaviour
         // 1. 清空现有手牌
         ClearHandArea();
         
-        // 2. 收集所有可用的卡牌预制体
-        List<Card> availableCardPrefabs = new List<Card>();
+        // 2. 生成各类型的行动卡各一张
+        SpawnActionCardWithType(ActionType.Attack, "攻击行动卡");
+        SpawnActionCardWithType(ActionType.Heal, "治疗行动卡");
+        SpawnActionCardWithType(ActionType.Move, "移动行动卡");
+        SpawnActionCardWithType(ActionType.Equip, "装备行动卡");
         
-        if (attackCardPrefab != null) availableCardPrefabs.Add(attackCardPrefab);
-        if (actionCardPrefab != null) availableCardPrefabs.Add(actionCardPrefab);
-        if (supportCardPrefab != null) availableCardPrefabs.Add(supportCardPrefab);
-        
-        if (availableCardPrefabs.Count == 0)
-        {
-            Debug.LogError("没有设置任何卡牌预制体！请至少设置一种卡牌类型。");
-            return;
-        }
-        
-        // 3. 随机发放指定数量的卡牌
-        for (int i = 0; i < cardsPerTurn; i++)
-        {
-            // 从可用预制体中随机选择一个
-            Card randomCardPrefab = availableCardPrefabs[Random.Range(0, availableCardPrefabs.Count)];
-            SpawnCard(randomCardPrefab);
-        }
-        
-        Debug.Log($"已为本回合发放 {cardsPerTurn} 张随机卡牌");
+        Debug.Log($"已为本回合发放 4 张不同类型的行动卡");
     }
 
     /// <summary>
-    /// 在手牌区域生成一张卡牌
+    /// 生成指定类型的行动卡
     /// </summary>
-    private void SpawnCard(Card cardPrefab)
+    private void SpawnActionCardWithType(ActionType actionType, string cardName)
     {
-        // 实例化卡牌预制体
-        Card newCard = Instantiate(cardPrefab, handAreaParent);
+        if (actionCardPrefab == null)
+        {
+            Debug.LogError("ActionCard Prefab 未设置！");
+            return;
+        }
         
-        // 重置局部坐标和旋转（符合 Unity UI 动态布局规范）
+        // 实例化卡牌
+        ActionCard newCard = Instantiate(actionCardPrefab, handAreaParent);
+        
+        // 重置局部坐标和旋转
         newCard.transform.localPosition = Vector3.zero;
         newCard.transform.localRotation = Quaternion.identity;
         newCard.transform.localScale = Vector3.one;
         
-        // 确保卡牌的父对象是手牌区域
-        newCard.transform.SetParent(handAreaParent, false);
+        // 初始化卡牌数据
+        if (newCard.Data == null)
+        {
+            newCard.GetType().GetField("data", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                ?.SetValue(newCard, new ActionData());
+        }
+        
+        var data = newCard.Data;
+        data.CardId = $"action_{actionType.ToString().ToLower()}";
+        data.CardName = cardName;
+        data.ActionType = actionType;
+        data.ApCost = 1;
+        
+        // 根据类型设置特定属性
+        switch (actionType)
+        {
+            case ActionType.Attack:
+                data.DamageValue = 5;
+                break;
+            case ActionType.Heal:
+                data.HealValue = 3;
+                break;
+            case ActionType.Move:
+                data.MoveRange = 3;
+                break;
+            case ActionType.Equip:
+                data.EquipmentId = "equip_sword_001";
+                break;
+        }
+        
+        Debug.Log($"[CardDealer] 生成行动卡: {data.CardName}, 类型: {data.ActionType}");
     }
 
     /// <summary>
@@ -140,35 +150,5 @@ public class CardDealer : MonoBehaviour
         }
         
         Debug.Log("手牌区域已清空");
-    }
-
-    /// <summary>
-    /// 手动添加一张指定类型的卡牌到当前手牌（不清空现有手牌）
-    /// </summary>
-    public void AddCardToHand(Card.CardType type)
-    {
-        Card cardPrefab = GetCardPrefab(type);
-        if (cardPrefab != null)
-        {
-            SpawnCard(cardPrefab);
-        }
-    }
-
-    /// <summary>
-    /// 根据卡牌类型获取对应的预制体
-    /// </summary>
-    private Card GetCardPrefab(Card.CardType type)
-    {
-        switch (type)
-        {
-            case Card.CardType.Attack:
-                return attackCardPrefab;
-            case Card.CardType.Action:
-                return actionCardPrefab;
-            case Card.CardType.Support:
-                return supportCardPrefab;
-            default:
-                return attackCardPrefab;
-        }
     }
 }

@@ -33,6 +33,9 @@ public class CardInteractionManager : MonoBehaviour
         
         _instance = this;
         DontDestroyOnLoad(gameObject);
+        
+        // 初始化时列出所有注册的策略（调试用）
+        CardInteractionStrategyFactory.ListRegisteredStrategies();
     }
 
     /// <summary>
@@ -43,12 +46,12 @@ public class CardInteractionManager : MonoBehaviour
     /// <returns>交互是否成功</returns>
     public bool ProcessInteraction(Card sourceCard, Card targetCard = null)
     {
-        // 根据卡牌类型和目标卡牌类型，选择合适的交互处理器
-        ICardInteraction interaction = GetInteractionForCards(sourceCard, targetCard);
+        // 通过策略工厂获取合适的交互处理器
+        ICardInteraction interaction = CardInteractionStrategyFactory.GetStrategy(sourceCard, targetCard);
         
         if (interaction == null)
         {
-            Debug.LogWarning($"[CardInteractionManager] 未找到适合的交互处理器 - 源卡牌: {sourceCard.name} ({sourceCard.cardType}), 目标卡牌: {(targetCard != null ? targetCard.name : "无")}");
+            Debug.LogWarning($"[CardInteractionManager] 未找到适合的交互处理器 - 源卡牌: {sourceCard.CardName} ({sourceCard.Category})");
             return false;
         }
         
@@ -63,48 +66,9 @@ public class CardInteractionManager : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"[CardInteractionManager] 交互验证失败 - 源卡牌: {sourceCard.name}");
+            Debug.LogWarning($"[CardInteractionManager] 交互验证失败 - 源卡牌: {sourceCard.CardName}");
         }
         
         return false;
-    }
-
-    /// <summary>
-    /// 获取适用于两个卡牌的交互处理器
-    /// </summary>
-    private ICardInteraction GetInteractionForCards(Card sourceCard, Card targetCard)
-    {
-        // 如果目标卡牌是敌人卡牌，且源卡牌是攻击卡，则返回攻击交互处理器
-        if (targetCard != null && IsEnemyCard(targetCard) && sourceCard.cardType == Card.CardType.Attack)
-        {
-            return new AttackOnEnemyInteraction();
-        }
-        // 如果目标为空，且源卡牌是支援卡，则返回自我治疗交互处理器
-        else if (targetCard == null && sourceCard.cardType == Card.CardType.Support)
-        {
-            return new HealSelfInteraction();
-        }
-        // 如果目标为空，且源卡牌是行动卡，则返回通用单卡交互处理器
-        else if (targetCard == null && sourceCard.cardType == Card.CardType.Action)
-        {
-            return new GenericSingleCardInteraction();
-        }
-        
-        // 默认返回null
-        return null;
-    }
-    
-    /// <summary>
-    /// 检查目标卡牌是否为敌人卡牌
-    /// </summary>
-    private bool IsEnemyCard(Card card)
-    {
-        if (card == null)
-        {
-            return false;
-        }
-        
-        EnemyCard enemyCard = card.GetComponent<EnemyCard>();
-        return enemyCard != null;
     }
 }

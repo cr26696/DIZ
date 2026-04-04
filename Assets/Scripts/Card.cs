@@ -1,31 +1,46 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+// 引用 Data 命名空间中的类型
+// CardCategory, CardData 定义在 Assets/Scripts/Data/CardData.cs
+
+/// <summary>
+/// 卡牌非泛型基类 - 提供统一的类型识别和交互入口
+/// 所有具体卡牌类型应继承 Card<TData>
+/// </summary>
+public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
-    // 卡牌类型枚举
-    public enum CardType
-    {
-        Attack,     // 攻击牌
-        Action,     // 行动牌
-        Support     // 支援牌
-    }
-
-    // 卡牌数据字段
-    public CardType cardType;      // 卡牌类型
-    public int apCost = 1;         // AP消耗
-    public int damageValue = 2;    // 伤害值（仅攻击牌使用）
-    public int healValue = 2;      // 治疗值（仅支援牌使用）
-
+    /// <summary>
+    /// 获取卡牌数据类别（用于策略工厂匹配）
+    /// </summary>
+    public abstract CardCategory Category { get; }
+    
+    /// <summary>
+    /// 获取卡牌唯一标识
+    /// </summary>
+    public abstract string CardId { get; }
+    
+    /// <summary>
+    /// 获取卡牌显示名称
+    /// </summary>
+    public abstract string CardName { get; }
+    
     private CanvasGroup canvasGroup;
-    private Vector3 originalPosition;  // 记录原始位置
-    private Transform originalParent;  // 记录原始父对象
+    private Vector3 originalPosition;   // 记录原始位置
+    private Transform originalParent;   // 记录原始父对象
 
     void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>(); 
         if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        
+        InitializeCard();
     }
+    
+    /// <summary>
+    /// 初始化卡牌（由子类实现）
+    /// </summary>
+    protected abstract void InitializeCard();
 
     public void OnBeginDrag(PointerEventData eventData)
     {
@@ -123,5 +138,32 @@ public class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHand
         }
         transform.position = originalPosition;
         Debug.Log("回到原始位置");
+    }
+}
+
+/// <summary>
+/// 卡牌泛型实现类 - 持有具体类型的 CardData
+/// TData: 卡牌数据类型，必须继承自 CardData
+/// </summary>
+public abstract class Card<TData> : Card where TData : CardData
+{
+    [SerializeField] protected TData data;  // 卡牌数据（由子类或 Inspector 赋值）
+    
+    /// <summary>
+    /// 卡牌数据访问器（只读）
+    /// </summary>
+    public TData Data => data;
+    
+    public override CardCategory Category => data != null ? data.Category : CardCategory.Action;
+    public override string CardId => data != null ? data.CardId : "unknown";
+    public override string CardName => data != null ? data.CardName : "未命名卡牌";
+    
+    protected override void InitializeCard()
+    {
+        // 如果数据未赋值，创建默认实例（方便编辑器调试）
+        if (data == null)
+        {
+            data = System.Activator.CreateInstance<TData>();
+        }
     }
 }
