@@ -29,6 +29,8 @@ public class BattleLogPanel : MonoBehaviour
     
     // 当前已创建的日志条目数量
     private int currentCount = 0;
+    // 日志总序号（用于显示第几条）
+    private int logIndex = 0;
 
     // 提取魔法数字为常量
     private const float SCROLLBAR_WIDTH = 30f;
@@ -75,6 +77,8 @@ public class BattleLogPanel : MonoBehaviour
         }
 
         GameObject targetEntry;
+        logIndex++;
+        string displayMessage = $"[{logIndex}] {message}";
         
         // 如果已达到最大数量，移除最旧的条目并复用它
         if (currentCount >= MaxLogEntries)
@@ -93,7 +97,7 @@ public class BattleLogPanel : MonoBehaviour
             
             targetEntry = oldestEntry;
             
-            Debug.Log($"[对象池] 复用日志条目：{message}");
+            Debug.Log($"[对象池] 复用日志条目：{displayMessage}");
         }
         else
         {
@@ -102,28 +106,18 @@ public class BattleLogPanel : MonoBehaviour
             currentCount++;
             logEntries.Add(targetEntry);
             
-            // // 重置本地位置，确保正确排列
-            // RectTransform rectTransform = targetEntry.GetComponent<RectTransform>();
-            // if (rectTransform != null)
-            // {
-            //     rectTransform.localPosition = Vector3.zero;
-            //     rectTransform.localRotation = Quaternion.identity;
-            //     rectTransform.localScale = Vector3.one;
-                
-            //     // 设置锚点，让条目宽度填满父容器
-            //     rectTransform.anchorMin = new Vector2(0, 1);
-            //     rectTransform.anchorMax = new Vector2(1, 1);
-            //     rectTransform.pivot = new Vector2(0, 1);
-            //     rectTransform.sizeDelta = new Vector2(-SCROLLBAR_WIDTH, 0);
-            // }
-            // else
-            // {
-            //     Debug.LogWarning("日志预制体缺少 RectTransform 组件！");
-            // }
         }
         
         // 更新日志内容
-        UpdateLogEntry(targetEntry, message);
+        UpdateLogEntry(targetEntry, displayMessage);
+    }
+
+    /// <summary>
+    /// 重置日志序号计数器（下次新增日志将从第1条开始）。
+    /// </summary>
+    public void ResetLogIndex()
+    {
+        logIndex = 0;
     }
 
     /// <summary>
