@@ -18,7 +18,7 @@ public class CardPlayArea : MonoBehaviour, IDropHandler
         }
         
         // 查找 CardInteractionManager
-        CardInteractionManager interactionManager = FindObjectOfType<CardInteractionManager>();
+        CardInteractionManager interactionManager = FindAnyObjectByType<CardInteractionManager>();
         if (interactionManager == null)
         {
             Debug.LogError("[CardPlayArea] 未找到 CardInteractionManager 实例！");

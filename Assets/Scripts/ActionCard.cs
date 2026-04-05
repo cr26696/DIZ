@@ -20,6 +20,6 @@ public class ActionCard : Card<ActionData>
             InitializeWithData(defaultData);
         }
         
-        Debug.Log($"[ActionCard] 初始化: {Data.CardName}, 类型={Data.ActionType}, AP消耗={Data.ApCost}");
+        // Debug.Log($"[ActionCard] 初始化: {Data.CardName}, 类型={Data.ActionType}, AP消耗={Data.ApCost}");
     }
 }

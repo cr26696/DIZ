@@ -26,7 +26,7 @@ public class CardDealer : MonoBehaviour
         {
             if (_instance == null)
             {
-                _instance = FindObjectOfType<CardDealer>();
+                _instance = FindAnyObjectByType<CardDealer>();
                 if (_instance == null)
                 {
                     Debug.LogError("CardDealer 未找到！请确保场景中存在 CardDealer 对象。");
@@ -78,7 +78,7 @@ public class CardDealer : MonoBehaviour
         }
         else
         {
-            Debug.Log("[CardDealer] 卡牌对象提供者初始化完成");
+            Debug.Log("[CardDealer] 成功获取 CardObjectProvider");
         }
     }
 
@@ -121,7 +121,7 @@ public class CardDealer : MonoBehaviour
         foreach (var cardData in actionCards)
         {
             string spriteName = cardData.CardImage != null ? cardData.CardImage.name : "null";
-            Debug.Log($"[CardDealer] 尝试创建卡牌: {cardData.CardId} - {cardData.CardName}, Sprite={spriteName}");
+            // Debug.Log($"[CardDealer] 尝试创建卡牌: {cardData.CardId} - {cardData.CardName}, Sprite={spriteName}");
             
             var card = _cardProvider.CreateObject(cardData, handAreaParent);
             if (card != null)

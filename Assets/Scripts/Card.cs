@@ -105,7 +105,7 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         }
         
         // 查找 CardInteractionManager
-        CardInteractionManager interactionManager = FindObjectOfType<CardInteractionManager>();
+        CardInteractionManager interactionManager = FindAnyObjectByType<CardInteractionManager>();
         if (interactionManager == null)
         {
             Debug.LogError("[Card.OnDrop] 未找到 CardInteractionManager 实例！");
@@ -140,7 +140,7 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         Debug.Log("回到原始位置");
     }
 }
-
+//OPT 无法作为可获取的卡牌基类。在cardView需要时无法满足
 /// <summary>
 /// 卡牌泛型实现类 - 持有具体类型的 CardData
 /// TData: 卡牌数据类型，必须继承自 CardData
@@ -158,7 +158,7 @@ public abstract class Card<TData> : Card where TData : CardData
         {
             if (_data == null)
             {
-                Debug.LogWarning($"[Card<{typeof(TData).Name}>] 数据未初始化，卡牌ID: {gameObject.name}");
+                Debug.LogWarning($"[Card<{typeof(TData).Name}>] 数据未初始化，gameObject: {gameObject.name}");
             }
             return _data; 
         }

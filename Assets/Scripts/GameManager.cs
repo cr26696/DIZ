@@ -38,7 +38,7 @@ public class GameManager : MonoBehaviour
         {
             if (_instance == null)
             {
-                _instance = FindObjectOfType<GameManager>();
+                _instance = FindAnyObjectByType<GameManager>();
                 if (_instance == null)
                 {
                     Debug.LogError("GameManager 未找到！请确保场景中存在 GameManager 对象。");
@@ -98,18 +98,14 @@ public class GameManager : MonoBehaviour
     /// </summary>
     private void InitializePlayerCard()
     {
-        playerCard = FindObjectOfType<PlayerCard>();
-        
-        if (playerCard == null)
-        {
-            Debug.LogWarning("[GameManager] 未找到 PlayerCard 实例，将使用旧的全局变量管理玩家数据");
-        }
-        else
-        {
-            Debug.Log($"[GameManager] 找到 PlayerCard: {playerCard.Data.CardName}, HP={playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
-        }
+        playerCard = FindAnyObjectByType<PlayerCard>();
     }
-
+    public bool validPlayerCard()
+    {
+        if (PlayerCard == null)
+            Debug.LogError("[GameManager] 未找到PlayerCard ！");
+        return PlayerCard == null;
+    }
     #region Player Data Methods
     
     /// <summary>
@@ -118,30 +114,18 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerHP(int amount)
     {
-        if (playerCard != null && playerCard.Data != null)
+        if (!validPlayerCard()) return;
+        
+        //TODO 优化，危险代码
+        int oldHP = playerCard.Data.CurrentHp;
+        playerCard.changeHP(amount);
+        // Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
+        
+        // 检测玩家是否战败
+        if (playerCard.Data.CurrentHp == 0 && oldHP > 0)
         {
-            int oldHP = playerCard.Data.CurrentHp;
-            playerCard.Data.CurrentHp += amount;
-            
-            Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
-            
-            // 检测玩家是否战败
-            if (playerCard.Data.CurrentHp == 0 && oldHP > 0)
-            {
-                Debug.Log("玩家 HP 归零，战斗失败！");
-                TriggerBattleEnd(BattleResult.Defeat);
-            }
-            
-            // 刷新UI（如果有CardView）
-            CardView playerCardView = playerCard.GetComponent<CardView>();
-            if (playerCardView != null)
-            {
-                playerCardView.Refresh(playerCard.Data);
-            }
-        }
-        else
-        {
-            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法更新玩家 HP");
+            Debug.Log("玩家 HP 归零，战斗失败！");
+            TriggerBattleEnd(BattleResult.Defeat);
         }
     }
     
@@ -151,45 +135,19 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerAP(int amount)
     {
-        if (playerCard != null && playerCard.Data != null)
-        {
-            playerCard.Data.CurrentAp += amount;
-            Debug.Log($"玩家 AP 变更：{amount:+#;-#;0}, 当前 AP: {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
-        }
-        else
-        {
-            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法更新玩家 AP");
-        }
+        if (!validPlayerCard()) return;
+        playerCard.changeAP(amount);
+        // Debug.Log($"[GameManager] 玩家 AP 变更： {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
     }
     
     /// <summary>
-    /// 设置玩家 HP 为指定值（带边界检查）
-    /// </summary>
-    public void SetPlayerHP(int value)
-    {
-        if (playerCard != null && playerCard.Data != null)
-        {
-            playerCard.Data.CurrentHp = value;
-        }
-        else
-        {
-            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法设置玩家 HP");
-        }
-    }
-    
-    /// <summary>
-    /// 设置玩家 AP 为指定值（带边界检查）
+    /// 补充玩家 AP
     /// </summary>
     public void SetPlayerAP(int value)
     {
-        if (playerCard != null && playerCard.Data != null)
-        {
-            playerCard.Data.CurrentAp = value;
-        }
-        else
-        {
-            Debug.LogWarning("[GameManager] 未找到 PlayerCard，无法设置玩家 AP");
-        }
+        if (!validPlayerCard()) return;
+        playerCard.restoreAP();
+        Debug.Log($"[GameManager]已恢复玩家 AP: {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
     }
     
     #endregion
@@ -270,10 +228,10 @@ public class GameManager : MonoBehaviour
         SetGameState(GameState.EnemyTurn);
         
         //更新 UI 显示
-        if (battleInfo.Instance != null)
-        {
-            battleInfo.Instance.UpdateAllText();
-        }
+        // if (battleInfo.Instance != null)
+        // {
+        //     battleInfo.Instance.UpdateAllText();
+        // }
         
         //添加战斗日志
         if (BattleLogPanel.Instance != null)
@@ -333,10 +291,10 @@ public class GameManager : MonoBehaviour
         }
         
         // 3. 更新 UI
-        if (battleInfo.Instance != null)
-        {
-            battleInfo.Instance.UpdateAllText();
-        }
+        // if (battleInfo.Instance != null)
+        // {
+        //     battleInfo.Instance.UpdateAllText();
+        // }
         
         // 4. 添加战斗日志（英文）
         if (BattleLogPanel.Instance != null)
@@ -353,7 +311,7 @@ public class GameManager : MonoBehaviour
         Debug.Log("敌人回合开始");
         
         // 查找场景中所有敌人卡牌
-        EnemyCard[] enemies = FindObjectsByType<EnemyCard>(FindObjectsSortMode.None);
+        EnemyCard[] enemies = FindObjectsByType<EnemyCard>();
         
         if (enemies == null || enemies.Length == 0)
         {
@@ -401,10 +359,10 @@ public class GameManager : MonoBehaviour
         }
         
         // 更新 UI
-        if (battleInfo.Instance != null)
-        {
-            battleInfo.Instance.UpdateAllText();
-        }
+        // if (battleInfo.Instance != null)
+        // {
+        //     battleInfo.Instance.UpdateAllText();
+        // }
         
         // 延迟后结束敌人回合
         Invoke(nameof(EndEnemyTurn), 0.5f);
@@ -444,6 +402,6 @@ public class GameManager : MonoBehaviour
     protected virtual void OnTurnEnded()
     {
         // 预留扩展点，子类可以重写此方法添加自定义逻辑
-        Debug.Log("回合结束处理完成。");
+        // Debug.Log("回合结束处理完成。");
     }
 }

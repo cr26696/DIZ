@@ -46,10 +46,10 @@ public class HealSelfInteraction : ICardInteraction
         GameManager.Instance.UpdatePlayerHP(actionCard.Data.HealValue);
         
         // 立即刷新 UI 显示
-        if (battleInfo.Instance != null)
-        {
-            battleInfo.Instance.UpdateAllText();
-        }
+        // if (battleInfo.Instance != null)
+        // {
+        //     battleInfo.Instance.UpdateAllText();
+        // }
         
         // 添加战斗日志
         if (BattleLogPanel.Instance != null)

@@ -28,7 +28,7 @@ public class CardObjectProvider : MonoBehaviour
         {
             if (_instance == null)
             {
-                _instance = FindObjectOfType<CardObjectProvider>();
+                _instance = FindAnyObjectByType<CardObjectProvider>();
                 if (_instance == null)
                 {
                     Debug.LogError("CardObjectProvider 未找到！请确保场景中存在挂载该脚本的对象。");

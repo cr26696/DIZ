@@ -13,7 +13,7 @@ public class CardInteractionManager : MonoBehaviour
         {
             if (_instance == null)
             {
-                _instance = FindObjectOfType<CardInteractionManager>();
+                _instance = FindAnyObjectByType<CardInteractionManager>();
                 if (_instance == null)
                 {
                     Debug.LogError("CardInteractionManager 未找到！请确保场景中存在 CardInteractionManager 对象。");

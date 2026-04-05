@@ -42,10 +42,10 @@ public class GenericSingleCardInteraction : ICardInteraction
         GameManager.Instance.UpdatePlayerAP(-actionCard.Data.ApCost);
         
         // 立即刷新 UI 显示
-        if (battleInfo.Instance != null)
-        {
-            battleInfo.Instance.UpdateAPText();
-        }
+        // if (battleInfo.Instance != null)
+        // {
+        //     battleInfo.Instance.UpdateAPText();
+        // }
         
         // 添加战斗日志
         if (BattleLogPanel.Instance != null)

@@ -106,10 +106,10 @@ public class AttackOnEnemyInteraction : ICardInteraction
         }
         
         // 刷新 UI 显示
-        if (battleInfo.Instance != null)
-        {
-            battleInfo.Instance.UpdateAllText();
-        }
+        // if (battleInfo.Instance != null)
+        // {
+        //     battleInfo.Instance.UpdateAllText();
+        // }
         
         return true;
     }

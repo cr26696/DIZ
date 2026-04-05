@@ -99,11 +99,11 @@ public static class CardInteractionStrategyFactory
     /// </summary>
     public static void ListRegisteredStrategies()
     {
-        Debug.Log("===== 已注册的交互策略 =====");
+        Debug.Log("===== 已注册的交互策略如下 =====");
         foreach (var kvp in strategyMap)
         {
             Debug.Log($"  Key: {kvp.Key,-20} => Strategy: {kvp.Value.GetType().Name}");
         }
-        Debug.Log("===========================");
+        // Debug.Log("===========================");
     }
 }

@@ -4,9 +4,13 @@ using UnityEngine;
 /// 玩家卡牌 - 代表玩家角色，继承Card基类获得交互能力
 /// 为装备、移动、进食等系统预留扩展空间
 /// </summary>
-[RequireComponent(typeof(CardInfoViewer))]
 public class PlayerCard : Card<PlayerData>
 {
+    private CardView _cardView;
+    void Awake()
+    {
+        _cardView = GetComponent<CardView>();
+    }
     void Start()
     {
         // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
@@ -28,7 +32,43 @@ public class PlayerCard : Card<PlayerData>
     }
     
     #region 扩展系统预留方法
+    public void refreshCardVisual()
+    {
+        if (_cardView != null)
+        {
+            _cardView.Refresh(Data);
+        }
+    }
     
+    public void changeHP(int amount)
+    {
+        if (Data != null)
+        {
+            Data.CurrentHp += amount;
+            // Debug.Log($"[PlayerCard] HP 变更: {amount:+#;-#;0}, 当前HP: {Data.CurrentHp}/{Data.MaxHp}");
+            // 刷新UI显示
+            refreshCardVisual();
+        }
+    }
+    public void changeAP(int amount)
+    {
+        if (Data != null)
+        {
+            Data.CurrentAp += amount;
+            // Debug.Log($"[PlayerCard] AP 变更: {amount:+#;-#;0}, 当前 AP: {Data.CurrentAp}/{Data.MaxAp}");
+            // 刷新UI显示
+            refreshCardVisual();
+        }
+    }
+    public void restoreAP()
+    {
+        if (Data != null)
+        {
+            Data.CurrentAp = Data.MaxAp;
+            // 刷新UI显示
+            refreshCardVisual();
+        }
+    }
     /// <summary>
     /// 装备物品（委托给Data处理）
     /// TODO: 未来实现具体装备逻辑

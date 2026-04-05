@@ -22,24 +22,24 @@ public class battleInfo : MonoBehaviour
     /// </summary>
     public void UpdateAllText()
     {
-        if (GameManager.Instance == null) return;
+        // if (GameManager.Instance == null) return;
         
-        var playerCard = GameManager.Instance.PlayerCard;
-        if (playerCard != null && playerCard.Data != null)
-        {
-            var playerData = playerCard.Data;
-            if (HpText != null) 
-                HpText.text = $"HP: {playerData.CurrentHp}/{playerData.MaxHp}";
-            if (ApText != null) 
-                ApText.text = $"AP: {playerData.CurrentAp}/{playerData.MaxAp}";
-        }
-        else
-        {
-            Debug.LogWarning("[battleInfo] 未找到 PlayerCard，无法更新玩家信息");
-        }
+        // var playerCard = GameManager.Instance.PlayerCard;
+        // if (playerCard != null && playerCard.Data != null)
+        // {
+        //     var playerData = playerCard.Data;
+        //     if (HpText != null) 
+        //         HpText.text = $"HP: {playerData.CurrentHp}/{playerData.MaxHp}";
+        //     if (ApText != null) 
+        //         ApText.text = $"AP: {playerData.CurrentAp}/{playerData.MaxAp}";
+        // }
+        // else
+        // {
+        //     Debug.LogWarning("[battleInfo] 未找到 PlayerCard，无法更新玩家信息");
+        // }
         
-        if (EnemyHPText != null) 
-            EnemyHPText.text = $"Enemy HP: {GameManager.Instance.enemyHP}/{GameManager.Instance.enemyMaxHP}";
+        // if (EnemyHPText != null) 
+        //     EnemyHPText.text = $"Enemy HP: {GameManager.Instance.enemyHP}/{GameManager.Instance.enemyMaxHP}";
     }
 
     /// <summary>
@@ -47,18 +47,18 @@ public class battleInfo : MonoBehaviour
     /// </summary>
     public void UpdateHPText()
     {
-        if (GameManager.Instance == null || HpText == null) return;
+        // if (GameManager.Instance == null || HpText == null) return;
         
-        var playerCard = GameManager.Instance.PlayerCard;
-        if (playerCard != null && playerCard.Data != null)
-        {
-            var playerData = playerCard.Data;
-            HpText.text = $"HP: {playerData.CurrentHp}/{playerData.MaxHp}";
-        }
-        else
-        {
-            Debug.LogWarning("[battleInfo] 未找到 PlayerCard，无法更新HP");
-        }
+        // var playerCard = GameManager.Instance.PlayerCard;
+        // if (playerCard != null && playerCard.Data != null)
+        // {
+        //     var playerData = playerCard.Data;
+        //     HpText.text = $"HP: {playerData.CurrentHp}/{playerData.MaxHp}";
+        // }
+        // else
+        // {
+        //     Debug.LogWarning("[battleInfo] 未找到 PlayerCard，无法更新HP");
+        // }
     }
 
     /// <summary>
@@ -66,18 +66,18 @@ public class battleInfo : MonoBehaviour
     /// </summary>
     public void UpdateAPText()
     {
-        if (GameManager.Instance == null || ApText == null) return;
+        // if (GameManager.Instance == null || ApText == null) return;
         
-        var playerCard = GameManager.Instance.PlayerCard;
-        if (playerCard != null && playerCard.Data != null)
-        {
-            var playerData = playerCard.Data;
-            ApText.text = $"AP: {playerData.CurrentAp}/{playerData.MaxAp}";
-        }
-        else
-        {
-            Debug.LogWarning("[battleInfo] 未找到 PlayerCard，无法更新AP");
-        }
+        // var playerCard = GameManager.Instance.PlayerCard;
+        // if (playerCard != null && playerCard.Data != null)
+        // {
+        //     var playerData = playerCard.Data;
+        //     ApText.text = $"AP: {playerData.CurrentAp}/{playerData.MaxAp}";
+        // }
+        // else
+        // {
+        //     Debug.LogWarning("[battleInfo] 未找到 PlayerCard，无法更新AP");
+        // }
     }
 
     /// <summary>
@@ -85,15 +85,15 @@ public class battleInfo : MonoBehaviour
     /// </summary>
     public void UpdateEnemyHPText()
     {
-        if (GameManager.Instance == null || EnemyHPText == null) return;
-        EnemyHPText.text = $"Enemy HP: {GameManager.Instance.enemyHP}/{GameManager.Instance.enemyMaxHP}";
-    }
+    //     if (GameManager.Instance == null || EnemyHPText == null) return;
+    //     EnemyHPText.text = $"Enemy HP: {GameManager.Instance.enemyHP}/{GameManager.Instance.enemyMaxHP}";
+    // }
 
-    // 获取单例实例（方便其他脚本调用）
-    public static battleInfo Instance { get; private set; }
+    // // 获取单例实例（方便其他脚本调用）
+    // public static battleInfo Instance { get; private set; }
 
-    void Awake()
-    {
-        Instance = this;
+    // void Awake()
+    // {
+    //     Instance = this;
     }
 }

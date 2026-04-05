@@ -14,6 +14,7 @@ public class ScriptableObjectDataSource : ICardDataSource
     /// </summary>
     public void PreloadAll()
     {
+        Debug.Log("[ScriptableObjectDataSource] 开始预加载卡牌数据...");
         _cache.Clear();
         
         // 加载所有 ActionCardSO
