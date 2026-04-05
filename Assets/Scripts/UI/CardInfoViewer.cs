@@ -81,9 +81,12 @@ public class CardInfoViewer : MonoBehaviour, IPointerClickHandler
     /// </summary>
     private void LogEnemyCardInfo(EnemyCard enemyCard)
     {
-        var data = enemyCard.Data;
-        
-        string info = $"【敌人卡】{data.CardName} | HP: {data.CurrentHp}/{data.MaxHp} | 攻击力: {data.Attack}";
+        var health = enemyCard.GetComponent<IHealthComponent>();
+        var attack = enemyCard.GetComponent<IAttackPresentationSource>();
+
+        string hpText = health != null ? $"{health.CurrentHp}/{health.MaxHp}" : "N/A";
+        int attackValue = attack != null ? attack.Attack : 0;
+        string info = $"【敌人卡】{enemyCard.CardName} | HP: {hpText} | 攻击力: {attackValue}";
         
         Debug.Log(info);
     }

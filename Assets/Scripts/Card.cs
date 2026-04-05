@@ -212,7 +212,7 @@ public abstract class Card<TData> : Card where TData : CardData
     
     protected override void InitializeCard()
     {
-        // 如果数据未赋值，创建默认实例（兼容旧代码，标记为过时）
+        // 兜底：若未通过 InitializeWithData 注入定义数据，则创建默认实例用于调试。
         if (data == null)
         {
             Debug.LogWarning($"[Card<{typeof(TData).Name}>] 未通过 InitializeWithData 初始化，使用默认数据（仅用于编辑器调试）");

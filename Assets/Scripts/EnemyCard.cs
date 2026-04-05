@@ -6,10 +6,11 @@ using System;
 /// </summary>
 [RequireComponent(typeof(CardInfoViewer))]
 [RequireComponent(typeof(HealthComponent))]
-public class EnemyCard : Card<EnemyData>
+public class EnemyCard : Card<EnemyData>, ICardPresentationSource, IAttackPresentationSource
 {
     private bool hasPublishedInitialData;
     private IHealthComponent healthComponent;
+    private EnemyCardInstance runtimeState;
 
     public event Action<int> HpChanged;
     public event Action<int> MaxHpChanged;
@@ -18,6 +19,9 @@ public class EnemyCard : Card<EnemyData>
     public event Action<string> CardNameChanged;
     public event Action<string> DescriptionChanged;
     public event Action<Sprite> CardImageChanged;
+
+    public CardData CurrentData => Data;
+    public int Attack => runtimeState != null ? runtimeState.Attack : 0;
 
     void Awake()
     {
@@ -30,20 +34,25 @@ public class EnemyCard : Card<EnemyData>
 
     void Start()
     {
-        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        // 若未注入定义数据，则使用默认定义完成初始化。
         if (Data == null)
         {
             InitializeWithData(CreateDefaultEnemyData());
         }
 
-        healthComponent.SyncFromCardData(Data);
+        InitializeRuntimeState();
+        if (healthComponent is IComponentDataBridge healthBridge)
+        {
+            healthBridge.SyncFromCardData(Data);
+        }
 
         if (!hasPublishedInitialData)
         {
             PublishAllChangedEvents();
         }
         
-        Debug.Log($"[EnemyCard] 初始化: {Data.CardName}, HP={Data.CurrentHp}/{Data.MaxHp}, 攻击力={Data.Attack}");
+        string hpText = healthComponent != null ? $"{healthComponent.CurrentHp}/{healthComponent.MaxHp}" : "N/A";
+        Debug.Log($"[EnemyCard] 初始化: {Data.CardName}, HP={hpText}, 攻击力={Attack}");
     }
 
     void OnDestroy()
@@ -56,8 +65,20 @@ public class EnemyCard : Card<EnemyData>
 
     protected override void OnDataInitialized()
     {
+        InitializeRuntimeState();
         hasPublishedInitialData = true;
         PublishAllChangedEvents();
+    }
+
+    private void InitializeRuntimeState()
+    {
+        if (Data == null)
+        {
+            return;
+        }
+
+        runtimeState ??= new EnemyCardInstance();
+        runtimeState.Initialize(Data.Attack, Data.Defense);
     }
 
     private void PublishAllChangedEvents()
@@ -67,13 +88,13 @@ public class EnemyCard : Card<EnemyData>
         OnCardNameChanged(Data.CardName);
         OnDescriptionChanged(Data.Description);
         OnCardImageChanged(Data.GetSprite());
-        if (healthComponent == null)
+        if (healthComponent != null)
         {
-            OnMaxHpChanged(Data.MaxHp);
-            OnHpChanged(Data.CurrentHp);
+            OnMaxHpChanged(healthComponent.MaxHp);
+            OnHpChanged(healthComponent.CurrentHp);
         }
-        OnAttackChanged(Data.Attack);
-        OnDefenseChanged(Data.Defense);
+        OnAttackChanged(Attack);
+        OnDefenseChanged(runtimeState != null ? runtimeState.Defense : 0);
     }
 
     private static EnemyData CreateDefaultEnemyData()
@@ -91,68 +112,63 @@ public class EnemyCard : Card<EnemyData>
 
     public void ChangeHp(int amount)
     {
-        if (healthComponent != null)
+        if (healthComponent == null)
         {
-            healthComponent.ChangeHp(amount);
-            SyncHealthToData();
+            Debug.LogError("[EnemyCard] 缺少 IHealthComponent，无法修改 HP");
             return;
         }
 
-        if (Data == null) return;
-        Data.CurrentHp += amount;
-        OnHpChanged(Data.CurrentHp);
+        healthComponent.ChangeHp(amount);
     }
 
     public void SetCurrentHp(int value)
     {
-        if (healthComponent != null)
+        if (healthComponent == null)
         {
-            healthComponent.SetCurrentHp(value);
-            SyncHealthToData();
+            Debug.LogError("[EnemyCard] 缺少 IHealthComponent，无法设置 CurrentHp");
             return;
         }
 
-        if (Data == null) return;
-        Data.CurrentHp = value;
-        OnHpChanged(Data.CurrentHp);
+        healthComponent.SetCurrentHp(value);
     }
 
     public void SetMaxHp(int value)
     {
-        if (healthComponent != null)
+        if (healthComponent == null)
         {
-            healthComponent.SetMaxHp(value);
-            SyncHealthToData();
+            Debug.LogError("[EnemyCard] 缺少 IHealthComponent，无法设置 MaxHp");
             return;
         }
 
-        if (Data == null) return;
-        Data.MaxHp = value;
-        OnMaxHpChanged(Data.MaxHp);
-        OnHpChanged(Data.CurrentHp);
-    }
-
-    private void SyncHealthToData()
-    {
-        if (Data == null || healthComponent == null) return;
-
-        healthComponent.SyncToCardData(Data);
+        healthComponent.SetMaxHp(value);
     }
 
     public void SetAttack(int value)
     {
-        if (Data == null) return;
+        if (runtimeState != null)
+        {
+            if (runtimeState.SetAttack(value))
+            {
+                OnAttackChanged(runtimeState.Attack);
+            }
+            return;
+        }
 
-        Data.Attack = value;
-        OnAttackChanged(Data.Attack);
+        Debug.LogWarning("[EnemyCard] 运行时实例未初始化，忽略 Attack 修改");
     }
 
     public void SetDefense(int value)
     {
-        if (Data == null) return;
+        if (runtimeState != null)
+        {
+            if (runtimeState.SetDefense(value))
+            {
+                OnDefenseChanged(runtimeState.Defense);
+            }
+            return;
+        }
 
-        Data.Defense = value;
-        OnDefenseChanged(Data.Defense);
+        Debug.LogWarning("[EnemyCard] 运行时实例未初始化，忽略 Defense 修改");
     }
 
     public void SetCardName(string value)

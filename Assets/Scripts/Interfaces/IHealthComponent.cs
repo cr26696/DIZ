@@ -3,7 +3,7 @@ using System;
 /// <summary>
 /// 生命值能力接口
 /// </summary>
-public interface IHealthComponent : IComponentDataBridge
+public interface IHealthComponent
 {
     int CurrentHp { get; }
     int MaxHp { get; }

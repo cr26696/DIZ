@@ -73,19 +73,4 @@ public class HealthComponent : MonoBehaviour, IHealthComponent, IComponentDataBr
         HpChanged?.Invoke(currentHp);
     }
 
-    public void SyncToCardData(CardData data)
-    {
-        switch (data)
-        {
-            case PlayerData playerData:
-                playerData.MaxHp = maxHp;
-                playerData.CurrentHp = currentHp;
-                break;
-
-            case EnemyData enemyData:
-                enemyData.MaxHp = maxHp;
-                enemyData.CurrentHp = currentHp;
-                break;
-        }
-    }
 }

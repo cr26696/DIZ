@@ -8,7 +8,7 @@ public class LocationCard : Card<SceneData>
 {
     void Start()
     {
-        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        // 若未注入定义数据，则使用默认定义完成初始化。
         if (Data == null)
         {
             var defaultData = new SceneData();

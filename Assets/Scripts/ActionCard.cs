@@ -5,7 +5,7 @@ using System;
 /// 行动卡牌 - 继承自 Card<ActionData>，持有行动专属数据
 /// </summary>
 [RequireComponent(typeof(CardInfoViewer))]
-public class ActionCard : Card<ActionData>
+public class ActionCard : Card<ActionData>, ICardPresentationSource, IActionCostPresentationSource
 {
     private bool hasPublishedInitialData;
 
@@ -16,9 +16,12 @@ public class ActionCard : Card<ActionData>
     public event Action<string> DescriptionChanged;
     public event Action<Sprite> CardImageChanged;
 
+    public CardData CurrentData => Data;
+    public int ApCost => Data?.ApCost ?? 0;
+
     void Start()
     {
-        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        // 若未注入定义数据，则使用默认定义完成初始化。
         if (Data == null)
         {
             InitializeWithData(CreateDefaultData());

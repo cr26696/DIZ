@@ -109,7 +109,7 @@ public class CardDealer : MonoBehaviour
         if (actionCards.Count == 0)
         {
             Debug.LogWarning("[CardDealer] 未找到任何 Action 卡牌数据，使用测试数据");
-            // TODO: 临时fallback，后期移除
+            // TODO: 临时测试发牌路径，数据源完善后可移除。
             SpawnTestCards();
             return;
         }

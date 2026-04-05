@@ -42,6 +42,10 @@ public class CardView : MonoBehaviour
     private PlayerCard _playerCard;
     private EnemyCard _enemyCard;
     private ActionCard _actionCard;
+    private ICardPresentationSource presentationSource;
+    private IApPresentationSource apSource;
+    private IAttackPresentationSource attackSource;
+    private IActionCostPresentationSource actionCostSource;
     private IHealthComponent healthComponent;
 
     void Awake()
@@ -59,6 +63,10 @@ public class CardView : MonoBehaviour
         _playerCard = GetComponent<PlayerCard>();
         _enemyCard = GetComponent<EnemyCard>();
         _actionCard = GetComponent<ActionCard>();
+        presentationSource = GetComponent<ICardPresentationSource>();
+        apSource = GetComponent<IApPresentationSource>();
+        attackSource = GetComponent<IAttackPresentationSource>();
+        actionCostSource = GetComponent<IActionCostPresentationSource>();
         healthComponent = GetComponent<IHealthComponent>();
     }
 
@@ -75,24 +83,22 @@ public class CardView : MonoBehaviour
 
     private void BindCardEvents()
     {
-        if (_playerCard != null)
+        if (presentationSource != null)
         {
-            _playerCard.CardNameChanged += HandleCardNameChanged;
-            _playerCard.DescriptionChanged += HandleDescriptionChanged;
-            _playerCard.CardImageChanged += HandleCardImageChanged;
-            _playerCard.ApChanged += HandleApChanged;
-            _playerCard.MaxApChanged += HandleMaxApChanged;
-            _playerCard.AttackChanged += HandleAttackChanged;
-            _playerCard.DefenseChanged += HandleDefenseChanged;
+            presentationSource.CardNameChanged += HandleCardNameChanged;
+            presentationSource.DescriptionChanged += HandleDescriptionChanged;
+            presentationSource.CardImageChanged += HandleCardImageChanged;
         }
 
-        if (_enemyCard != null)
+        if (apSource != null)
         {
-            _enemyCard.CardNameChanged += HandleCardNameChanged;
-            _enemyCard.DescriptionChanged += HandleDescriptionChanged;
-            _enemyCard.CardImageChanged += HandleCardImageChanged;
-            _enemyCard.AttackChanged += HandleAttackChanged;
-            _enemyCard.DefenseChanged += HandleDefenseChanged;
+            apSource.ApChanged += HandleApChanged;
+            apSource.MaxApChanged += HandleMaxApChanged;
+        }
+
+        if (attackSource != null)
+        {
+            attackSource.AttackChanged += HandleAttackChanged;
         }
 
         if (healthComponent != null)
@@ -103,35 +109,34 @@ public class CardView : MonoBehaviour
 
         if (_actionCard != null)
         {
-            _actionCard.CardNameChanged += HandleCardNameChanged;
-            _actionCard.DescriptionChanged += HandleDescriptionChanged;
-            _actionCard.CardImageChanged += HandleCardImageChanged;
-            _actionCard.ApCostChanged += HandleApCostChanged;
             _actionCard.DamageValueChanged += HandleDamageValueChanged;
             _actionCard.HealValueChanged += HandleHealValueChanged;
+        }
+
+        if (actionCostSource != null)
+        {
+            actionCostSource.ApCostChanged += HandleApCostChanged;
         }
     }
 
     private void UnbindCardEvents()
     {
-        if (_playerCard != null)
+        if (presentationSource != null)
         {
-            _playerCard.CardNameChanged -= HandleCardNameChanged;
-            _playerCard.DescriptionChanged -= HandleDescriptionChanged;
-            _playerCard.CardImageChanged -= HandleCardImageChanged;
-            _playerCard.ApChanged -= HandleApChanged;
-            _playerCard.MaxApChanged -= HandleMaxApChanged;
-            _playerCard.AttackChanged -= HandleAttackChanged;
-            _playerCard.DefenseChanged -= HandleDefenseChanged;
+            presentationSource.CardNameChanged -= HandleCardNameChanged;
+            presentationSource.DescriptionChanged -= HandleDescriptionChanged;
+            presentationSource.CardImageChanged -= HandleCardImageChanged;
         }
 
-        if (_enemyCard != null)
+        if (apSource != null)
         {
-            _enemyCard.CardNameChanged -= HandleCardNameChanged;
-            _enemyCard.DescriptionChanged -= HandleDescriptionChanged;
-            _enemyCard.CardImageChanged -= HandleCardImageChanged;
-            _enemyCard.AttackChanged -= HandleAttackChanged;
-            _enemyCard.DefenseChanged -= HandleDefenseChanged;
+            apSource.ApChanged -= HandleApChanged;
+            apSource.MaxApChanged -= HandleMaxApChanged;
+        }
+
+        if (attackSource != null)
+        {
+            attackSource.AttackChanged -= HandleAttackChanged;
         }
 
         if (healthComponent != null)
@@ -142,12 +147,13 @@ public class CardView : MonoBehaviour
 
         if (_actionCard != null)
         {
-            _actionCard.CardNameChanged -= HandleCardNameChanged;
-            _actionCard.DescriptionChanged -= HandleDescriptionChanged;
-            _actionCard.CardImageChanged -= HandleCardImageChanged;
-            _actionCard.ApCostChanged -= HandleApCostChanged;
             _actionCard.DamageValueChanged -= HandleDamageValueChanged;
             _actionCard.HealValueChanged -= HandleHealValueChanged;
+        }
+
+        if (actionCostSource != null)
+        {
+            actionCostSource.ApCostChanged -= HandleApCostChanged;
         }
     }
 
@@ -190,8 +196,8 @@ public class CardView : MonoBehaviour
 
     private void HandleApChanged(int _)
     {
-        if (_playerCard != null && _playerCard.Data != null && PlayerApText != null)
-            PlayerApText.text = $"{_playerCard.Data.CurrentAp}/{_playerCard.Data.MaxAp}";
+        if (apSource != null && PlayerApText != null)
+            PlayerApText.text = $"{apSource.CurrentAp}/{apSource.MaxAp}";
     }
 
     private void HandleMaxApChanged(int _)
@@ -201,18 +207,14 @@ public class CardView : MonoBehaviour
 
     private void HandleAttackChanged(int _)
     {
-        if (_enemyCard != null && _enemyCard.Data != null && EnemyAttackText != null)
-            EnemyAttackText.text = _enemyCard.Data.Attack.ToString();
-    }
-
-    private void HandleDefenseChanged(int _)
-    {
+        if (attackSource != null && EnemyAttackText != null)
+            EnemyAttackText.text = attackSource.Attack.ToString();
     }
 
     private void HandleApCostChanged(int _)
     {
-        if (_actionCard != null && _actionCard.Data != null && ActionCostText != null)
-            ActionCostText.text = $"Cost: {_actionCard.Data.ApCost}";
+        if (actionCostSource != null && ActionCostText != null)
+            ActionCostText.text = $"Cost: {actionCostSource.ApCost}";
     }
 
     private void HandleDamageValueChanged(int _)
@@ -225,22 +227,10 @@ public class CardView : MonoBehaviour
 
     private void SyncCurrentData()
     {
-        if (_playerCard != null && _playerCard.Data != null)
-        {
-            Refresh(_playerCard.Data);
+        if (presentationSource?.CurrentData == null)
             return;
-        }
 
-        if (_enemyCard != null && _enemyCard.Data != null)
-        {
-            Refresh(_enemyCard.Data);
-            return;
-        }
-
-        if (_actionCard != null && _actionCard.Data != null)
-        {
-            Refresh(_actionCard.Data);
-        }
+        Refresh(presentationSource.CurrentData);
     }
 
     /// <summary>
@@ -264,30 +254,23 @@ public class CardView : MonoBehaviour
         if (DescriptionText != null)
             DescriptionText.text = data.Description;
         
-        //TODO 添加新类型特殊属性刷新
+        // 2. 特殊属性刷新（通过展示接口读取，避免依赖具体业务类型）
+        if (apSource != null && PlayerApText != null)
+            PlayerApText.text = $"{apSource.CurrentAp}/{apSource.MaxAp}";
 
-        // 2. 玩家属性刷新
-        if (data is PlayerData playerData)
-        {   
-            if (PlayerApText != null)
-                PlayerApText.text = $"{playerData.CurrentAp}/{playerData.MaxAp}";
-
-            if (PlayerHpText != null)
-                PlayerHpText.text = $"{playerData.CurrentHp}/{playerData.MaxHp}";
-        }
-        // 3. 敌人属性刷新
-        else if (data is EnemyData enemyData)
+        if (healthComponent != null)
         {
-            if (EnemyAttackText != null)
-                EnemyAttackText.text = enemyData.Attack.ToString();
+            if (_playerCard != null && PlayerHpText != null)
+                PlayerHpText.text = $"{healthComponent.CurrentHp}/{healthComponent.MaxHp}";
 
-            if (EnemyHealthText != null)
-                EnemyHealthText.text = enemyData.CurrentHp.ToString();
+            if (_enemyCard != null && EnemyHealthText != null)
+                EnemyHealthText.text = healthComponent.CurrentHp.ToString();
         }
-        else if (data is ActionData actionData)
-        {
-            if (ActionCostText != null)
-                ActionCostText.text = $"Cost: {actionData.ApCost}";
-        }
+
+        if (attackSource != null && EnemyAttackText != null)
+            EnemyAttackText.text = attackSource.Attack.ToString();
+
+        if (actionCostSource != null && ActionCostText != null)
+            ActionCostText.text = $"Cost: {actionCostSource.ApCost}";
     }
 }

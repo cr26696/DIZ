@@ -6,10 +6,11 @@ using System;
 /// 为装备、移动、进食等系统预留扩展空间
 /// </summary>
 [RequireComponent(typeof(HealthComponent))]
-public class PlayerCard : Card<PlayerData>
+public class PlayerCard : Card<PlayerData>, ICardPresentationSource, IApPresentationSource, IAttackPresentationSource, IActionPointPool
 {
     private bool hasPublishedInitialData;
     private IHealthComponent healthComponent;
+    private PlayerCardInstance runtimeState;
 
     public event Action<int> HpChanged;
     public event Action<int> MaxHpChanged;
@@ -20,6 +21,11 @@ public class PlayerCard : Card<PlayerData>
     public event Action<string> CardNameChanged;
     public event Action<string> DescriptionChanged;
     public event Action<Sprite> CardImageChanged;
+
+    public CardData CurrentData => Data;
+    public int CurrentAp => runtimeState != null ? runtimeState.CurrentAp : 0;
+    public int MaxAp => runtimeState != null ? runtimeState.MaxAp : 0;
+    public int Attack => runtimeState != null ? runtimeState.Attack : 0;
 
     void Awake()
     {
@@ -32,10 +38,16 @@ public class PlayerCard : Card<PlayerData>
 
     void Start()
     {
-        // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
+        // 若未注入定义数据，则使用默认定义完成初始化。
         if (Data == null)
         {
             InitializeWithData(CreateDefaultPlayerData());
+        }
+
+        InitializeRuntimeState();
+        if (healthComponent is IComponentDataBridge healthBridge)
+        {
+            healthBridge.SyncFromCardData(Data);
         }
 
         if (!hasPublishedInitialData)
@@ -43,9 +55,8 @@ public class PlayerCard : Card<PlayerData>
             PublishAllChangedEvents();
         }
 
-        healthComponent.SyncFromCardData(Data);
-        
-        Debug.Log($"[PlayerCard] 初始化: {Data.CardName}, HP={Data.CurrentHp}/{Data.MaxHp}, AP={Data.CurrentAp}/{Data.MaxAp}");
+        string hpText = healthComponent != null ? $"{healthComponent.CurrentHp}/{healthComponent.MaxHp}" : "N/A";
+        Debug.Log($"[PlayerCard] 初始化: {Data.CardName}, HP={hpText}, AP={CurrentAp}/{MaxAp}");
     }
 
     void OnDestroy()
@@ -59,8 +70,20 @@ public class PlayerCard : Card<PlayerData>
     #region 扩展系统预留方法
     protected override void OnDataInitialized()
     {
+        InitializeRuntimeState();
         hasPublishedInitialData = true;
         PublishAllChangedEvents();
+    }
+
+    private void InitializeRuntimeState()
+    {
+        if (Data == null)
+        {
+            return;
+        }
+
+        runtimeState ??= new PlayerCardInstance();
+        runtimeState.Initialize(Data.MaxAp, Data.CurrentAp, Data.Attack, Data.Defense);
     }
 
     private void PublishAllChangedEvents()
@@ -70,15 +93,15 @@ public class PlayerCard : Card<PlayerData>
         OnCardNameChanged(Data.CardName);
         OnDescriptionChanged(Data.Description);
         OnCardImageChanged(Data.GetSprite());
-        if (healthComponent == null)
+        if (healthComponent != null)
         {
-            OnMaxHpChanged(Data.MaxHp);
-            OnHpChanged(Data.CurrentHp);
+            OnMaxHpChanged(healthComponent.MaxHp);
+            OnHpChanged(healthComponent.CurrentHp);
         }
-        OnMaxApChanged(Data.MaxAp);
-        OnApChanged(Data.CurrentAp);
-        OnAttackChanged(Data.Attack);
-        OnDefenseChanged(Data.Defense);
+        OnMaxApChanged(MaxAp);
+        OnApChanged(CurrentAp);
+        OnAttackChanged(Attack);
+        OnDefenseChanged(runtimeState != null ? runtimeState.Defense : 0);
     }
 
     private static PlayerData CreateDefaultPlayerData()
@@ -98,102 +121,123 @@ public class PlayerCard : Card<PlayerData>
     
     public void ChangeHp(int amount)
     {
-        if (healthComponent != null)
+        if (healthComponent == null)
         {
-            healthComponent.ChangeHp(amount);
-            SyncHealthToData();
+            Debug.LogError("[PlayerCard] 缺少 IHealthComponent，无法修改 HP");
             return;
         }
 
-        if (Data == null) return;
-
-        Data.CurrentHp += amount;
-        OnHpChanged(Data.CurrentHp);
-        // Debug.Log($"[PlayerCard] HP 变更: {amount:+#;-#;0}, 当前HP: {Data.CurrentHp}/{Data.MaxHp}");
+        healthComponent.ChangeHp(amount);
     }
 
     public void SetCurrentHp(int value)
     {
-        if (healthComponent != null)
+        if (healthComponent == null)
         {
-            healthComponent.SetCurrentHp(value);
-            SyncHealthToData();
+            Debug.LogError("[PlayerCard] 缺少 IHealthComponent，无法设置 CurrentHp");
             return;
         }
 
-        if (Data == null) return;
-        Data.CurrentHp = value;
-        OnHpChanged(Data.CurrentHp);
+        healthComponent.SetCurrentHp(value);
     }
 
     public void SetMaxHp(int value)
     {
-        if (healthComponent != null)
+        if (healthComponent == null)
         {
-            healthComponent.SetMaxHp(value);
-            SyncHealthToData();
+            Debug.LogError("[PlayerCard] 缺少 IHealthComponent，无法设置 MaxHp");
             return;
         }
 
-        if (Data == null) return;
-        Data.MaxHp = value;
-        OnMaxHpChanged(Data.MaxHp);
-        OnHpChanged(Data.CurrentHp);
-    }
-
-    private void SyncHealthToData()
-    {
-        if (Data == null || healthComponent == null) return;
-
-        healthComponent.SyncToCardData(Data);
+        healthComponent.SetMaxHp(value);
     }
 
     public void ChangeAp(int amount)
     {
-        if (Data == null) return;
-
-        SetCurrentAp(Data.CurrentAp + amount);
-        // Debug.Log($"[PlayerCard] AP 变更: {amount:+#;-#;0}, 当前 AP: {Data.CurrentAp}/{Data.MaxAp}");
+        SetCurrentAp(CurrentAp + amount);
     }
 
     public void SetCurrentAp(int value)
     {
-        if (Data == null) return;
+        if (runtimeState != null)
+        {
+            if (runtimeState.SetCurrentAp(value))
+            {
+                OnApChanged(runtimeState.CurrentAp);
+            }
+            return;
+        }
 
-        Data.CurrentAp = value;
-        OnApChanged(Data.CurrentAp);
+        Debug.LogWarning("[PlayerCard] 运行时实例未初始化，忽略 AP 修改");
     }
 
     public void SetMaxAp(int value)
     {
-        if (Data == null) return;
+        if (runtimeState != null)
+        {
+            bool changed = runtimeState.SetMaxAp(value);
+            if (changed)
+            {
+                OnMaxApChanged(runtimeState.MaxAp);
+                OnApChanged(runtimeState.CurrentAp);
+            }
+            return;
+        }
 
-        Data.MaxAp = value;
-        OnMaxApChanged(Data.MaxAp);
-        OnApChanged(Data.CurrentAp);
+        Debug.LogWarning("[PlayerCard] 运行时实例未初始化，忽略 Max AP 修改");
     }
 
     public void RestoreAp()
     {
-        if (Data == null) return;
+        SetCurrentAp(MaxAp);
+    }
 
-        SetCurrentAp(Data.MaxAp);
+    public bool TrySpendAp(int amount)
+    {
+        if (amount <= 0)
+            return true;
+
+        if (CurrentAp < amount)
+            return false;
+
+        ChangeAp(-amount);
+        return true;
+    }
+
+    public void GainAp(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        ChangeAp(amount);
     }
 
     public void SetAttack(int value)
     {
-        if (Data == null) return;
+        if (runtimeState != null)
+        {
+            if (runtimeState.SetAttack(value))
+            {
+                OnAttackChanged(runtimeState.Attack);
+            }
+            return;
+        }
 
-        Data.Attack = value;
-        OnAttackChanged(Data.Attack);
+        Debug.LogWarning("[PlayerCard] 运行时实例未初始化，忽略 Attack 修改");
     }
 
     public void SetDefense(int value)
     {
-        if (Data == null) return;
+        if (runtimeState != null)
+        {
+            if (runtimeState.SetDefense(value))
+            {
+                OnDefenseChanged(runtimeState.Defense);
+            }
+            return;
+        }
 
-        Data.Defense = value;
-        OnDefenseChanged(Data.Defense);
+        Debug.LogWarning("[PlayerCard] 运行时实例未初始化，忽略 Defense 修改");
     }
 
     public void SetCardName(string value)

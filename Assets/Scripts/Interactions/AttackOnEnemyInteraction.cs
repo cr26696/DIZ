@@ -3,20 +3,12 @@ using UnityEngine;
 /// <summary>
 /// 攻击敌人交互 - 处理攻击卡对敌人的攻击逻辑
 /// </summary>
-public class AttackOnEnemyInteraction : ICardInteraction
+public class AttackOnEnemyInteraction : ActionCardInteractionBase
 {
-    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
+    public override bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
-        // 检查源卡牌是否为行动卡且类型为攻击
-        if (!(sourceCard is ActionCard actionCard))
+        if (!TryBuildActionContext(sourceCard, targetCard, ActionType.Attack, out var actionCard, out var gameManager, out _))
         {
-            Debug.LogWarning("[AttackOnEnemyInteraction] 源卡牌不是行动卡");
-            return false;
-        }
-        
-        if (actionCard.Data.ActionType != ActionType.Attack)
-        {
-            Debug.LogWarning("[AttackOnEnemyInteraction] 源卡牌不是攻击卡");
             return false;
         }
 
@@ -27,82 +19,52 @@ public class AttackOnEnemyInteraction : ICardInteraction
             return false;
         }
 
-        // 检查玩家AP是否足够
-        if (GameManager.Instance == null)
+        if (!HasPlayerAp(gameManager, actionCard.Data.ApCost))
         {
-            Debug.LogError("[AttackOnEnemyInteraction] GameManager 未找到");
-            return false;
-        }
-
-        if (GameManager.Instance.PlayerCard == null)
-        {
-            Debug.LogError("[AttackOnEnemyInteraction] PlayerCard 未找到");
-            return false;
-        }
-        
-        if (GameManager.Instance.PlayerCard.Data.CurrentAp < actionCard.Data.ApCost)
-        {
-            Debug.LogWarning($"[AttackOnEnemyInteraction] AP不足！需要 {actionCard.Data.ApCost}，当前 {GameManager.Instance.PlayerCard.Data.CurrentAp}");
+            Debug.LogWarning($"[AttackOnEnemyInteraction] AP不足！需要 {actionCard.Data.ApCost}");
             return false;
         }
 
         return true;
     }
 
-    public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
+    public override bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
-        // 前置校验：确保交互合法
-        if (!ValidateInteract(sourceCard, targetCard))
+        if (!TryBuildActionContext(sourceCard, targetCard, ActionType.Attack, out var actionCard, out var gameManager, out var context))
         {
-            Debug.LogWarning("[AttackOnEnemyInteraction] 尝试执行无效的攻击交互！");
             return false;
         }
 
-        var actionCard = sourceCard as ActionCard;
+        if (targetCard == null || !(targetCard is EnemyCard))
+        {
+            Debug.LogWarning("[AttackOnEnemyInteraction] 目标卡牌不是敌人卡");
+            return false;
+        }
+
+        if (!HasPlayerAp(gameManager, actionCard.Data.ApCost))
+        {
+            Debug.LogWarning($"[AttackOnEnemyInteraction] AP不足！需要 {actionCard.Data.ApCost}");
+            return false;
+        }
+
         var enemyCard = targetCard as EnemyCard;
-
-        if (enemyCard == null || enemyCard.Data == null)
+        if (enemyCard == null)
         {
-            Debug.LogError("[AttackOnEnemyInteraction] enemyCard 或 Data 为 null！");
+            Debug.LogError("[AttackOnEnemyInteraction] enemyCard 为 null！");
             return false;
         }
 
-        // 消耗 AP
-        GameManager.Instance.UpdatePlayerAP(-actionCard.Data.ApCost);
-        
-        // 对目标敌人卡牌造成伤害（通过生命值能力组件）
-        int damage = actionCard.Data.DamageValue;
+        if (!ExecuteEffects(context, new SpendActionPointsEffect(), new DealDamageEffect()))
+        {
+            return false;
+        }
+
         var healthComponent = enemyCard.GetComponent<IHealthComponent>();
-        if (healthComponent == null)
+        if (healthComponent != null)
         {
-            Debug.LogError("[AttackOnEnemyInteraction] 目标缺少 IHealthComponent，无法执行伤害结算");
-            return false;
+            Debug.Log($"[AttackOnEnemyInteraction] 攻击成功: {actionCard.Data.CardName} -> {enemyCard.CardName}, 伤害: {actionCard.Data.DamageValue}, 剩余HP: {healthComponent.CurrentHp}/{healthComponent.MaxHp}");
         }
 
-        healthComponent.ChangeHp(-damage);
-        int currentHp = healthComponent.CurrentHp;
-        
-        Debug.Log($"[AttackOnEnemyInteraction] 攻击成功: {actionCard.Data.CardName} -> {enemyCard.Data.CardName}, 伤害: {damage}, 剩余HP: {currentHp}/{healthComponent.MaxHp}");
-        
-        if (BattleLogPanel.Instance != null)
-            BattleLogPanel.Instance.AddLogEntry($"Player used {actionCard.Data.CardName}, dealt {damage} damage to {enemyCard.Data.CardName}!");
-        
-        if (currentHp <= 0)
-        {
-            Debug.Log($"敌人 {enemyCard.Data.CardName} 被击败！");
-
-            if (BattleLogPanel.Instance != null)
-                BattleLogPanel.Instance.AddLogEntry($"{enemyCard.Data.CardName} has been defeated!");
-
-            // TODO: 触发战斗胜利逻辑或移除该敌人卡
-        }
-        
-        // 刷新 UI 显示
-        // if (battleInfo.Instance != null)
-        // {
-        //     battleInfo.Instance.UpdateAllText();
-        // }
-        
         return true;
     }
 }

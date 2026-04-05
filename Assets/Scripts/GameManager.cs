@@ -51,11 +51,6 @@ public class GameManager : MonoBehaviour
     [Header("Current Game State")]
     public GameState CurrentGameState = GameState.PlayerTurn;  // 当前游戏状态
     
-    [Header("Battle Data")]
-    // 敌人数据（待迁移至 EnemyCard）
-    public int EnemyHp = 20;
-    public int EnemyMaxHp = 20;
-    
     [Header("Player Card Reference")]
     [Tooltip("玩家卡牌引用（自动查找或手动指定）")]
     private PlayerCard playerCard;
@@ -98,6 +93,56 @@ public class GameManager : MonoBehaviour
         playerCard = FindAnyObjectByType<PlayerCard>();
     }
 
+    private bool TryGetPlayerHealth(out IHealthComponent playerHealth)
+    {
+        playerHealth = null;
+        if (!ValidPlayerCard())
+        {
+            return false;
+        }
+
+        playerHealth = playerCard.GetComponent<IHealthComponent>();
+        return playerHealth != null;
+    }
+
+    private bool TryGetPrimaryEnemy(out EnemyCard enemyCard, out IHealthComponent enemyHealth)
+    {
+        enemyCard = null;
+        enemyHealth = null;
+
+        var enemies = FindObjectsByType<EnemyCard>();
+        if (enemies == null || enemies.Length == 0)
+        {
+            return false;
+        }
+
+        enemyCard = enemies[0];
+        if (enemyCard == null)
+        {
+            return false;
+        }
+
+        enemyHealth = enemyCard.GetComponent<IHealthComponent>();
+        return enemyHealth != null;
+    }
+
+    private int GetEnemyAttackValue(EnemyCard enemy)
+    {
+        if (enemy == null)
+        {
+            return 0;
+        }
+
+        var attackSource = enemy.GetComponent<IAttackPresentationSource>();
+        if (attackSource != null)
+        {
+            return Mathf.Max(0, attackSource.Attack);
+        }
+
+        Debug.LogWarning("[GameManager] 敌人缺少 IAttackPresentationSource，攻击力按 0 处理");
+        return 0;
+    }
+
     public bool ValidPlayerCard()
     {
         if (playerCard == null)
@@ -123,14 +168,19 @@ public class GameManager : MonoBehaviour
     public void UpdatePlayerHP(int amount)
     {
         if (!ValidPlayerCard()) return;
-        
-        //TODO 优化，危险代码
-        int oldHP = playerCard.Data.CurrentHp;
-        playerCard.ChangeHp(amount);
-        // Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
+
+        if (!TryGetPlayerHealth(out var playerHealth))
+        {
+            Debug.LogError("[GameManager] 未找到玩家 HP 组件，无法更新 HP");
+            return;
+        }
+
+        int oldHP = playerHealth.CurrentHp;
+        playerHealth.ChangeHp(amount);
+        int currentHp = playerHealth.CurrentHp;
         
         // 检测玩家是否战败
-        if (playerCard.Data.CurrentHp == 0 && oldHP > 0)
+        if (currentHp == 0 && oldHP > 0)
         {
             Debug.Log("玩家 HP 归零，战斗失败！");
             TriggerBattleEnd(BattleResult.Defeat);
@@ -145,7 +195,12 @@ public class GameManager : MonoBehaviour
     {
         if (!ValidPlayerCard()) return;
         playerCard.ChangeAp(amount);
-        // Debug.Log($"[GameManager] 玩家 AP 变更： {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
+
+        var apPool = playerCard as IActionPointPool;
+        if (apPool != null)
+        {
+            // Debug.Log($"[GameManager] 玩家 AP 变更： {apPool.CurrentAp}/{apPool.MaxAp}");
+        }
     }
     
     /// <summary>
@@ -155,7 +210,13 @@ public class GameManager : MonoBehaviour
     {
         if (!ValidPlayerCard()) return;
         playerCard.RestoreAp();
-        Debug.Log($"[GameManager]已恢复玩家 AP: {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
+
+        var apPool = playerCard as IActionPointPool;
+        if (apPool != null)
+        {
+            Debug.Log($"[GameManager]已恢复玩家 AP: {apPool.CurrentAp}/{apPool.MaxAp}");
+            return;
+        }
     }
     
     #endregion
@@ -168,16 +229,22 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdateEnemyHP(int amount)
     {
-        int oldHP = EnemyHp;
-        EnemyHp = Mathf.Clamp(EnemyHp + amount, 0, EnemyMaxHp);
-        Debug.Log($"敌人 HP 变更：{amount:+#;-#;0}, 当前 HP: {EnemyHp}/{EnemyMaxHp}");
-        
-        // 检测敌人是否被击败
-        if (EnemyHp == 0 && oldHP > 0)
+        if (TryGetPrimaryEnemy(out var enemyCard, out var enemyHealth))
         {
-            Debug.Log("敌人 HP 归零，战斗胜利！");
-            TriggerBattleEnd(BattleResult.Victory);
+            int oldHP = enemyHealth.CurrentHp;
+            enemyHealth.ChangeHp(amount);
+            Debug.Log($"敌人 HP 变更：{amount:+#;-#;0}, 当前 HP: {enemyHealth.CurrentHp}/{enemyHealth.MaxHp}");
+
+            if (enemyHealth.CurrentHp == 0 && oldHP > 0)
+            {
+                Debug.Log($"敌人 {enemyCard.CardName} HP 归零，战斗胜利！");
+                TriggerBattleEnd(BattleResult.Victory);
+            }
+
+            return;
         }
+
+        Debug.LogError("[GameManager] 未找到敌人 HP 组件，无法更新 HP");
     }
     
     /// <summary>
@@ -185,7 +252,13 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void SetEnemyHP(int value)
     {
-        EnemyHp = Mathf.Clamp(value, 0, EnemyMaxHp);
+        if (TryGetPrimaryEnemy(out _, out var enemyHealth))
+        {
+            enemyHealth.SetCurrentHp(value);
+            return;
+        }
+
+        Debug.LogError("[GameManager] 未找到敌人 HP 组件，无法设置 HP");
     }
     
     #endregion
@@ -334,17 +407,17 @@ public class GameManager : MonoBehaviour
         int totalDamage = 0;
         foreach (var enemy in enemies)
         {
-            if (enemy != null && enemy.Data != null)
+            if (enemy != null)
             {
-                int damage = enemy.Data.Attack;
+                int damage = GetEnemyAttackValue(enemy);
                 totalDamage += damage;
                 
-                Debug.Log($"[GameManager] 敌人 {enemy.Data.CardName} 造成 {damage} 点伤害");
+                Debug.Log($"[GameManager] 敌人 {enemy.CardName} 造成 {damage} 点伤害");
                 
                 // 添加战斗日志
                 if (BattleLogPanel.Instance != null)
                 {
-                    BattleLogPanel.Instance.AddLogEntry($"{enemy.Data.CardName} 攻击 玩家 造成 {damage} 伤害!");
+                    BattleLogPanel.Instance.AddLogEntry($"{enemy.CardName} 攻击 玩家 造成 {damage} 伤害!");
                 }
             }
         }
