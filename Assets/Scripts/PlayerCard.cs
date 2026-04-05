@@ -8,8 +8,8 @@ using System;
 [RequireComponent(typeof(HealthComponent))]
 public class PlayerCard : Card<PlayerData>
 {
-    private bool _hasPublishedInitialData;
-    private IHealthComponent _healthComponent;
+    private bool hasPublishedInitialData;
+    private IHealthComponent healthComponent;
 
     public event Action<int> HpChanged;
     public event Action<int> MaxHpChanged;
@@ -23,12 +23,11 @@ public class PlayerCard : Card<PlayerData>
 
     void Awake()
     {
-        _healthComponent = GetComponent<IHealthComponent>();
-        if (_healthComponent != null)
-        {
-            _healthComponent.HpChanged += OnHpChanged;
-            _healthComponent.MaxHpChanged += OnMaxHpChanged;
-        }
+        healthComponent = GetComponent<IHealthComponent>();
+        if (healthComponent == null) return;
+
+        healthComponent.HpChanged += OnHpChanged;
+        healthComponent.MaxHpChanged += OnMaxHpChanged;
     }
 
     void Start()
@@ -36,38 +35,31 @@ public class PlayerCard : Card<PlayerData>
         // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
         if (Data == null)
         {
-            var defaultData = new PlayerData();
-            defaultData.CardId = "player_default";
-            defaultData.CardName = "玩家";
-            defaultData.MaxHp = 100;
-            defaultData.CurrentHp = 100;
-            defaultData.MaxAp = 3;
-            defaultData.CurrentAp = 3;
-            defaultData.Attack = 10;
-            defaultData.Defense = 5;
-            InitializeWithData(defaultData);
+            InitializeWithData(CreateDefaultPlayerData());
         }
-        else if (!_hasPublishedInitialData)
+
+        if (!hasPublishedInitialData)
         {
             PublishAllChangedEvents();
         }
+
+        healthComponent.SyncFromCardData(Data);
         
         Debug.Log($"[PlayerCard] 初始化: {Data.CardName}, HP={Data.CurrentHp}/{Data.MaxHp}, AP={Data.CurrentAp}/{Data.MaxAp}");
     }
 
     void OnDestroy()
     {
-        if (_healthComponent != null)
-        {
-            _healthComponent.HpChanged -= OnHpChanged;
-            _healthComponent.MaxHpChanged -= OnMaxHpChanged;
-        }
+        if (healthComponent == null) return;
+
+        healthComponent.HpChanged -= OnHpChanged;
+        healthComponent.MaxHpChanged -= OnMaxHpChanged;
     }
     
     #region 扩展系统预留方法
     protected override void OnDataInitialized()
     {
-        _hasPublishedInitialData = true;
+        hasPublishedInitialData = true;
         PublishAllChangedEvents();
     }
 
@@ -78,7 +70,7 @@ public class PlayerCard : Card<PlayerData>
         OnCardNameChanged(Data.CardName);
         OnDescriptionChanged(Data.Description);
         OnCardImageChanged(Data.GetSprite());
-        if (_healthComponent == null)
+        if (healthComponent == null)
         {
             OnMaxHpChanged(Data.MaxHp);
             OnHpChanged(Data.CurrentHp);
@@ -88,27 +80,43 @@ public class PlayerCard : Card<PlayerData>
         OnAttackChanged(Data.Attack);
         OnDefenseChanged(Data.Defense);
     }
-    
-    public void changeHP(int amount)
+
+    private static PlayerData CreateDefaultPlayerData()
     {
-        if (_healthComponent != null)
+        return new PlayerData
         {
-            _healthComponent.ChangeHp(amount);
+            CardId = "player_default",
+            CardName = "玩家",
+            MaxHp = 100,
+            CurrentHp = 100,
+            MaxAp = 3,
+            CurrentAp = 3,
+            Attack = 10,
+            Defense = 5
+        };
+    }
+    
+    public void ChangeHp(int amount)
+    {
+        if (healthComponent != null)
+        {
+            healthComponent.ChangeHp(amount);
             SyncHealthToData();
+            return;
         }
-        else if (Data != null)
-        {
-            Data.CurrentHp += amount;
-            OnHpChanged(Data.CurrentHp);
-        }
+
+        if (Data == null) return;
+
+        Data.CurrentHp += amount;
+        OnHpChanged(Data.CurrentHp);
         // Debug.Log($"[PlayerCard] HP 变更: {amount:+#;-#;0}, 当前HP: {Data.CurrentHp}/{Data.MaxHp}");
     }
 
     public void SetCurrentHp(int value)
     {
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.SetCurrentHp(value);
+            healthComponent.SetCurrentHp(value);
             SyncHealthToData();
             return;
         }
@@ -120,9 +128,9 @@ public class PlayerCard : Card<PlayerData>
 
     public void SetMaxHp(int value)
     {
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.SetMaxHp(value);
+            healthComponent.SetMaxHp(value);
             SyncHealthToData();
             return;
         }
@@ -135,18 +143,17 @@ public class PlayerCard : Card<PlayerData>
 
     private void SyncHealthToData()
     {
-        if (Data == null || _healthComponent == null) return;
+        if (Data == null || healthComponent == null) return;
 
-        _healthComponent.SyncToCardData(Data);
+        healthComponent.SyncToCardData(Data);
     }
 
-    public void changeAP(int amount)
+    public void ChangeAp(int amount)
     {
-        if (Data != null)
-        {
-            SetCurrentAp(Data.CurrentAp + amount);
-            // Debug.Log($"[PlayerCard] AP 变更: {amount:+#;-#;0}, 当前 AP: {Data.CurrentAp}/{Data.MaxAp}");
-        }
+        if (Data == null) return;
+
+        SetCurrentAp(Data.CurrentAp + amount);
+        // Debug.Log($"[PlayerCard] AP 变更: {amount:+#;-#;0}, 当前 AP: {Data.CurrentAp}/{Data.MaxAp}");
     }
 
     public void SetCurrentAp(int value)
@@ -166,12 +173,11 @@ public class PlayerCard : Card<PlayerData>
         OnApChanged(Data.CurrentAp);
     }
 
-    public void restoreAP()
+    public void RestoreAp()
     {
-        if (Data != null)
-        {
-            SetCurrentAp(Data.MaxAp);
-        }
+        if (Data == null) return;
+
+        SetCurrentAp(Data.MaxAp);
     }
 
     public void SetAttack(int value)
@@ -229,10 +235,9 @@ public class PlayerCard : Card<PlayerData>
     /// </summary>
     public void EquipItem(string slotName, object equipmentData)
     {
-        if (Data != null)
-        {
-            Data.EquipItem(slotName, equipmentData);
-        }
+        if (Data == null) return;
+
+        Data.EquipItem(slotName, equipmentData);
     }
     
     /// <summary>
@@ -241,11 +246,9 @@ public class PlayerCard : Card<PlayerData>
     /// </summary>
     public object UnequipItem(string slotName)
     {
-        if (Data != null)
-        {
-            return Data.UnequipItem(slotName);
-        }
-        return null;
+        if (Data == null) return null;
+
+        return Data.UnequipItem(slotName);
     }
     
     /// <summary>
@@ -254,10 +257,9 @@ public class PlayerCard : Card<PlayerData>
     /// </summary>
     public void MoveTo(Vector2Int targetPosition)
     {
-        if (Data != null)
-        {
-            Data.MoveTo(targetPosition);
-        }
+        if (Data == null) return;
+
+        Data.MoveTo(targetPosition);
     }
     
     /// <summary>
@@ -276,10 +278,9 @@ public class PlayerCard : Card<PlayerData>
     /// </summary>
     public void ApplyStatusEffect(object effectData)
     {
-        if (Data != null)
-        {
-            Data.ApplyStatusEffect(effectData);
-        }
+        if (Data == null) return;
+
+        Data.ApplyStatusEffect(effectData);
     }
     
     #endregion

@@ -8,19 +8,17 @@ public class BattleManager : MonoBehaviour
     private void OnEnable()
     {
         // 订阅战斗结束事件
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.OnBattleEnded += HandleBattleEnded;
-        }
+        if (GameManager.Instance == null) return;
+
+        GameManager.Instance.BattleEnded += HandleBattleEnded;
     }
 
     private void OnDisable()
     {
         // 取消订阅，防止内存泄漏
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.OnBattleEnded -= HandleBattleEnded;
-        }
+        if (GameManager.Instance == null) return;
+
+        GameManager.Instance.BattleEnded -= HandleBattleEnded;
     }
 
     /// <summary>
@@ -56,9 +54,7 @@ public class BattleManager : MonoBehaviour
         // 4. 播放胜利动画/音乐
         
         if (BattleLogPanel.Instance != null)
-        {
             BattleLogPanel.Instance.AddLogEntry("胜利！获得奖励：金币 x100");
-        }
     }
 
     /// <summary>
@@ -76,8 +72,6 @@ public class BattleManager : MonoBehaviour
         // 4. 播放失败动画/音乐
         
         if (BattleLogPanel.Instance != null)
-        {
             BattleLogPanel.Instance.AddLogEntry("失败！生命已耗尽...");
-        }
     }
 }

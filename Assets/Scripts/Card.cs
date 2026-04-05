@@ -32,7 +32,8 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>(); 
-        if (canvasGroup == null) canvasGroup = gameObject.AddComponent<CanvasGroup>();
+        if (canvasGroup == null)
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
         
         InitializeCard();
     }
@@ -48,6 +49,9 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         originalPosition = transform.position;
         originalParent = transform.parent;
         
+        if (canvasGroup == null)
+            return;
+
         canvasGroup.blocksRaycasts = false;
         // Debug.Log("Begin Drag");
     }
@@ -59,25 +63,31 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        canvasGroup.blocksRaycasts = true;
+        if (canvasGroup != null)
+            canvasGroup.blocksRaycasts = true;
+
+        if (eventData == null)
+        {
+            ReturnToOriginalPosition();
+            return;
+        }
+
         // Debug.Log("End Drag");
         
         // 检查是否成功放置到目标区域或目标卡牌
         // 如果没有有效的放置目标，则回到原始位置
         bool droppedOnValidTarget = false;
         
-        if (eventData.pointerCurrentRaycast.gameObject != null)
+        var targetObject = eventData.pointerCurrentRaycast.gameObject;
+        if (targetObject == null)
+            targetObject = eventData.pointerEnter;
+
+        if (targetObject != null)
         {
-            // 检查是否放置到 CardPlayArea
-            if (eventData.pointerCurrentRaycast.gameObject.GetComponent<CardPlayArea>() != null)
-            {
+            if (targetObject.GetComponent<CardPlayArea>() != null)
                 droppedOnValidTarget = true;
-            }
-            // 检查是否放置到其他卡牌（包括敌人卡牌）
-            else if (eventData.pointerCurrentRaycast.gameObject.GetComponent<Card>() != null)
-            {
+            else if (targetObject.GetComponent<Card>() != null)
                 droppedOnValidTarget = true;
-            }
         }
         
         if (!droppedOnValidTarget)
@@ -94,15 +104,9 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         // 获取拖拽的源卡牌
         Card draggedCard = eventData.pointerDrag?.GetComponent<Card>();
         
-        if (draggedCard == null)
-        {
-            return;
-        }
+        if (draggedCard == null) return;
         
-        if (draggedCard == this)
-        {
-            return;
-        }
+        if (draggedCard == this) return;
         
         // 查找 CardInteractionManager
         CardInteractionManager interactionManager = FindAnyObjectByType<CardInteractionManager>();
@@ -133,9 +137,8 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void ReturnToOriginalPosition()
     {
         if (originalParent != null)
-        {
             transform.SetParent(originalParent);
-        }
+
         transform.position = originalPosition;
         Debug.Log("回到原始位置");
     }
@@ -147,7 +150,7 @@ public abstract class Card : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 /// </summary>
 public abstract class Card<TData> : Card where TData : CardData
 {
-    [SerializeField] private TData _data;  // 卡牌数据（私有字段，通过方法注入）
+    [SerializeField] private TData data;  // 卡牌数据（私有字段，通过方法注入）
     
     /// <summary>
     /// 卡牌数据访问器（只读）
@@ -156,17 +159,16 @@ public abstract class Card<TData> : Card where TData : CardData
     { 
         get 
         {
-            if (_data == null)
-            {
+            if (data == null)
                 Debug.LogWarning($"[Card<{typeof(TData).Name}>] 数据未初始化，gameObject: {gameObject.name}");
-            }
-            return _data; 
+
+            return data; 
         }
     }
     
-    public override CardCategory Category => _data != null ? _data.Category : CardCategory.Action;
-    public override string CardId => _data != null ? _data.CardId : "unknown";
-    public override string CardName => _data != null ? _data.CardName : "未命名卡牌";
+    public override CardCategory Category => data != null ? data.Category : CardCategory.Action;
+    public override string CardId => data != null ? data.CardId : "unknown";
+    public override string CardName => data != null ? data.CardName : "未命名卡牌";
     
     /// <summary>
     /// 通过外部注入的数据初始化卡牌（推荐方式）
@@ -180,7 +182,7 @@ public abstract class Card<TData> : Card where TData : CardData
             return;
         }
         
-        _data = data;
+        this.data = data;
         InitializeCard();  // 触发子类初始化逻辑
         SyncComponentsFromData();
         OnDataInitialized();
@@ -196,7 +198,7 @@ public abstract class Card<TData> : Card where TData : CardData
         {
             if (component is IComponentDataBridge bridge)
             {
-                bridge.SyncFromCardData(_data);
+                bridge.SyncFromCardData(data);
             }
         }
     }
@@ -211,10 +213,10 @@ public abstract class Card<TData> : Card where TData : CardData
     protected override void InitializeCard()
     {
         // 如果数据未赋值，创建默认实例（兼容旧代码，标记为过时）
-        if (_data == null)
+        if (data == null)
         {
             Debug.LogWarning($"[Card<{typeof(TData).Name}>] 未通过 InitializeWithData 初始化，使用默认数据（仅用于编辑器调试）");
-            _data = System.Activator.CreateInstance<TData>();
+            data = System.Activator.CreateInstance<TData>();
         }
         
         // 注意：UI 刷新逻辑已迁移至 CardView，此处不再处理显示相关逻辑

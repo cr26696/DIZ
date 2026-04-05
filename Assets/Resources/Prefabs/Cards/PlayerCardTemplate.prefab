@@ -527,6 +527,7 @@ GameObject:
   - component: {fileID: 5348313686397874361}
   - component: {fileID: 1324631563749877294}
   - component: {fileID: -5142845855995573664}
+  - component: {fileID: 3849476907197087427}
   m_Layer: 5
   m_Name: PlayerCardTemplate
   m_TagString: Untagged
@@ -580,9 +581,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0301f9682701fb248a56304c01edf6ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCard
-  _data:
-    cardId: player_main
-    cardName: "\u5F20\u4E09"
+  data:
+    cardId: player_0
+    cardName: "\u8D75\u56DB\u5927"
     category: 0
     description: 
     cardImage: {fileID: -4226819345168168507, guid: ff2e736980872d8458d379c19f9679a0, type: 3}
@@ -618,14 +619,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32d28f18700034241a08d86a6985a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardView
-  cardImage: {fileID: 7013660593760472287}
-  nameText: {fileID: 267096918714636053}
-  descriptionText: {fileID: 263189353347477975}
-  playerHpText: {fileID: 5342017709187528355}
-  playerApText: {fileID: 7851231552867158712}
-  actionCostText: {fileID: 0}
-  enemyAttackText: {fileID: 702255567003898548}
-  enemyHealthText: {fileID: 5342017709187528355}
+  CardImage: {fileID: 7013660593760472287}
+  NameText: {fileID: 267096918714636053}
+  DescriptionText: {fileID: 263189353347477975}
+  PlayerHpText: {fileID: 5342017709187528355}
+  PlayerApText: {fileID: 7851231552867158712}
+  ActionCostText: {fileID: 0}
+  EnemyAttackText: {fileID: 0}
+  EnemyHealthText: {fileID: 0}
+--- !u!114 &3849476907197087427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3500261343243999706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49adc6566f891d64daadd83805c1d79c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
+  maxHp: 1
+  currentHp: 1
 --- !u!1 &4624091453891768848
 GameObject:
   m_ObjectHideFlags: 0

@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class GenericSingleCardInteraction : ICardInteraction
 {
-    public bool validateInteract(Card sourceCard, Card targetCard = null)
+    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
         // 检查源卡牌是否为行动卡
         if (!(sourceCard is ActionCard actionCard))
@@ -28,7 +28,7 @@ public class GenericSingleCardInteraction : ICardInteraction
     public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
         // 前置校验：确保交互合法
-        if (!validateInteract(sourceCard, targetCard))
+        if (!ValidateInteract(sourceCard, targetCard))
         {
             Debug.LogError("[GenericSingleCardInteraction] 尝试执行无效的行动交互！");
             return false;

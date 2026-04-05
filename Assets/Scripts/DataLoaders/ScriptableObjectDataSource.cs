@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 public class ScriptableObjectDataSource : ICardDataSource
 {
-    private Dictionary<string, CardData> _cache = new Dictionary<string, CardData>();
+    private Dictionary<string, CardData> cache = new Dictionary<string, CardData>();
     
     /// <summary>
     /// 预加载所有 SO 资产到缓存
@@ -15,7 +15,7 @@ public class ScriptableObjectDataSource : ICardDataSource
     public void PreloadAll()
     {
         Debug.Log("[ScriptableObjectDataSource] 开始预加载卡牌数据...");
-        _cache.Clear();
+        cache.Clear();
         
         // 加载所有 ActionCardSO
         var actionSOs = Resources.LoadAll<ActionCardSO>("CardData/Actions");
@@ -25,7 +25,7 @@ public class ScriptableObjectDataSource : ICardDataSource
             {
                 // 强制修正 Category，确保与 SO 类型一致
                 so.Data.Category = CardCategory.Action;
-                _cache[so.Data.CardId] = so.Data;
+                cache[so.Data.CardId] = so.Data;
             }
         }
         
@@ -37,7 +37,7 @@ public class ScriptableObjectDataSource : ICardDataSource
             {
                 // 强制修正 Category
                 so.Data.Category = CardCategory.Enemy;
-                _cache[so.Data.CardId] = so.Data;
+                cache[so.Data.CardId] = so.Data;
             }
         }
         
@@ -49,11 +49,11 @@ public class ScriptableObjectDataSource : ICardDataSource
             {
                 // 强制修正 Category
                 so.Data.Category = CardCategory.Location;
-                _cache[so.Data.CardId] = so.Data;
+                cache[so.Data.CardId] = so.Data;
             }
         }
         // TODO add Map SO
-        Debug.Log($"[ScriptableObjectDataSource] 预加载完成，共 {_cache.Count} 张卡牌");
+        Debug.Log($"[ScriptableObjectDataSource] 预加载完成，共 {cache.Count} 张卡牌");
     }
     
     /// <summary>
@@ -61,13 +61,13 @@ public class ScriptableObjectDataSource : ICardDataSource
     /// </summary>
     public T LoadCardData<T>(string cardId) where T : CardData
     {
-        if (!_cache.ContainsKey(cardId))
+        if (!cache.ContainsKey(cardId))
         {
             Debug.LogWarning($"[ScriptableObjectDataSource] 未找到卡牌: {cardId}");
             return null;
         }
         
-        var data = _cache[cardId];
+        var data = cache[cardId];
         if (data is T typedData)
         {
             return typedData;
@@ -84,7 +84,7 @@ public class ScriptableObjectDataSource : ICardDataSource
     {
         var result = new List<T>();
         
-        foreach (var kvp in _cache)
+        foreach (var kvp in cache)
         {
             if (kvp.Value.Category == category && kvp.Value is T typedData)
             {
@@ -100,6 +100,6 @@ public class ScriptableObjectDataSource : ICardDataSource
     /// </summary>
     public bool HasCardData(string cardId)
     {
-        return _cache.ContainsKey(cardId);
+        return cache.ContainsKey(cardId);
     }
 }

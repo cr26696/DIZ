@@ -376,6 +376,7 @@ GameObject:
   - component: {fileID: 1324631563749877294}
   - component: {fileID: -5142845855995573664}
   - component: {fileID: 6472270244975966730}
+  - component: {fileID: 3849476907197087427}
   m_Layer: 5
   m_Name: EnemyCardTemplate
   m_TagString: Untagged
@@ -440,12 +441,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32d28f18700034241a08d86a6985a7db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CardView
-  cardImage: {fileID: 7013660593760472287}
-  nameText: {fileID: 267096918714636053}
-  descriptionText: {fileID: 263189353347477975}
-  actionCostText: {fileID: 0}
-  enemyAttackText: {fileID: 702255567003898548}
-  enemyHealthText: {fileID: 5342017709187528355}
+  CardImage: {fileID: 7013660593760472287}
+  NameText: {fileID: 267096918714636053}
+  DescriptionText: {fileID: 263189353347477975}
+  PlayerHpText: {fileID: 0}
+  PlayerApText: {fileID: 0}
+  ActionCostText: {fileID: 0}
+  EnemyAttackText: {fileID: 702255567003898548}
+  EnemyHealthText: {fileID: 5342017709187528355}
 --- !u!114 &6472270244975966730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -458,17 +461,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6db8ec2d48b9544d86d99c9e00ef5b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCard
-  _data:
-    cardId: enemy_zombie
-    cardName: "\u672A\u547D\u540D\u5361\u724C"
+  data:
+    cardId: 
+    cardName: farZombie
     category: 1
     description: 
-    cardImage: {fileID: 0}
+    cardImage: {fileID: 6019453725058403666, guid: e423ff3d68623c74b83875ecbe27f2d9, type: 3}
     iconKey: 
-    maxHp: 20
-    currentHp: 20
-    attack: 2
+    maxHp: 25
+    currentHp: 25
+    attack: 1
     defense: 0
+--- !u!114 &3849476907197087427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3500261343243999706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49adc6566f891d64daadd83805c1d79c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthComponent
+  maxHp: 1
+  currentHp: 1
 --- !u!1 &4624091453891768848
 GameObject:
   m_ObjectHideFlags: 0

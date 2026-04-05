@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class MoveActionInteraction : ICardInteraction
 {
-    public bool validateInteract(Card sourceCard, Card targetCard = null)
+    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
         if (!(sourceCard is ActionCard actionCard))
             return false;
@@ -23,10 +23,10 @@ public class MoveActionInteraction : ICardInteraction
         // TODO: 添加移动逻辑的验证条件
         return true;
     }
-    
+
     public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
-        if (!validateInteract(sourceCard, targetCard))
+        if (!ValidateInteract(sourceCard, targetCard))
         {
             Debug.LogWarning("[MoveActionInteraction] AP不足或交互条件不满足，取消释放卡牌");
             return false;
@@ -43,9 +43,7 @@ public class MoveActionInteraction : ICardInteraction
         
         // 添加战斗日志
         if (BattleLogPanel.Instance != null)
-        {
             BattleLogPanel.Instance.AddLogEntry($"Player used Move Card: {actionCard.Data.CardName}");
-        }
         
         return true;
     }

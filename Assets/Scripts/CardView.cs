@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// 卡牌视图组件 - 负责卡牌的 UI 表现与数据刷新
@@ -9,48 +10,56 @@ public class CardView : MonoBehaviour
 {
     [Header("UI References")]
     [Tooltip("卡牌主图片")]
-    public Image cardImage;
+    [FormerlySerializedAs("cardImage")]
+    public Image CardImage;
     
     [Tooltip("卡牌名称文本")]
-    public TextMeshProUGUI nameText;
+    [FormerlySerializedAs("nameText")]
+    public TextMeshProUGUI NameText;
     
     [Tooltip("卡牌描述文本")]
-    public TextMeshProUGUI descriptionText;
+    [FormerlySerializedAs("descriptionText")]
+    public TextMeshProUGUI DescriptionText;
     [Header("玩家卡特有属性")]
     // HP AP buff 体力 装备 位置等
-    public TextMeshProUGUI playerHpText;
-    public TextMeshProUGUI playerApText;
+    [FormerlySerializedAs("playerHpText")]
+    public TextMeshProUGUI PlayerHpText;
+    [FormerlySerializedAs("playerApText")]
+    public TextMeshProUGUI PlayerApText;
     [Header("行动卡特有属性")]
     [Tooltip("行动卡消耗值")]
-    public TextMeshProUGUI actionCostText;
+    [FormerlySerializedAs("actionCostText")]
+    public TextMeshProUGUI ActionCostText;
     [Header("敌人卡特有属性")]
     [Tooltip("敌人卡攻击力")]
-    public TextMeshProUGUI enemyAttackText;
+    [FormerlySerializedAs("enemyAttackText")]
+    public TextMeshProUGUI EnemyAttackText;
     
     [Tooltip("敌人卡生命值")]
-    public TextMeshProUGUI enemyHealthText;
+    [FormerlySerializedAs("enemyHealthText")]
+    public TextMeshProUGUI EnemyHealthText;
 
     private PlayerCard _playerCard;
     private EnemyCard _enemyCard;
     private ActionCard _actionCard;
-    private IHealthComponent _healthComponent;
+    private IHealthComponent healthComponent;
 
     void Awake()
     {
         // 优先使用 Inspector 关联的引用，若为空则尝试精确查找
-        if (cardImage == null)
-            cardImage = transform.Find("CardImage")?.GetComponent<Image>();
+        if (CardImage == null)
+            CardImage = transform.Find("CardImage")?.GetComponent<Image>();
         
-        if (nameText == null)
-            nameText = transform.Find("NameText")?.GetComponent<TextMeshProUGUI>();
+        if (NameText == null)
+            NameText = transform.Find("NameText")?.GetComponent<TextMeshProUGUI>();
             
-        if (descriptionText == null)
-            descriptionText = transform.Find("DescriptionText")?.GetComponent<TextMeshProUGUI>();
+        if (DescriptionText == null)
+            DescriptionText = transform.Find("DescriptionText")?.GetComponent<TextMeshProUGUI>();
 
         _playerCard = GetComponent<PlayerCard>();
         _enemyCard = GetComponent<EnemyCard>();
         _actionCard = GetComponent<ActionCard>();
-        _healthComponent = GetComponent<IHealthComponent>();
+        healthComponent = GetComponent<IHealthComponent>();
     }
 
     void OnEnable()
@@ -86,10 +95,10 @@ public class CardView : MonoBehaviour
             _enemyCard.DefenseChanged += HandleDefenseChanged;
         }
 
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.HpChanged += HandleHpChanged;
-            _healthComponent.MaxHpChanged += HandleMaxHpChanged;
+            healthComponent.HpChanged += HandleHpChanged;
+            healthComponent.MaxHpChanged += HandleMaxHpChanged;
         }
 
         if (_actionCard != null)
@@ -125,10 +134,10 @@ public class CardView : MonoBehaviour
             _enemyCard.DefenseChanged -= HandleDefenseChanged;
         }
 
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.HpChanged -= HandleHpChanged;
-            _healthComponent.MaxHpChanged -= HandleMaxHpChanged;
+            healthComponent.HpChanged -= HandleHpChanged;
+            healthComponent.MaxHpChanged -= HandleMaxHpChanged;
         }
 
         if (_actionCard != null)
@@ -144,35 +153,34 @@ public class CardView : MonoBehaviour
 
     private void HandleCardNameChanged(string newName)
     {
-        if (nameText != null)
-            nameText.text = newName;
+        if (NameText != null)
+            NameText.text = newName;
     }
 
     private void HandleDescriptionChanged(string newDescription)
     {
-        if (descriptionText != null)
-            descriptionText.text = newDescription;
+        if (DescriptionText != null)
+            DescriptionText.text = newDescription;
     }
 
     private void HandleCardImageChanged(Sprite newSprite)
     {
-        if (cardImage != null)
-        {
-            cardImage.sprite = newSprite;
-            cardImage.enabled = (newSprite != null);
-        }
+        if (CardImage == null) return;
+
+        CardImage.sprite = newSprite;
+        CardImage.enabled = newSprite != null;
     }
 
     private void HandleHpChanged(int _)
     {
-        if (_healthComponent == null)
+        if (healthComponent == null)
             return;
 
-        if (_playerCard != null && playerHpText != null)
-            playerHpText.text = $"{_healthComponent.CurrentHp}/{_healthComponent.MaxHp}";
+        if (_playerCard != null && PlayerHpText != null)
+            PlayerHpText.text = $"{healthComponent.CurrentHp}/{healthComponent.MaxHp}";
 
-        if (_enemyCard != null && enemyHealthText != null)
-            enemyHealthText.text = _healthComponent.CurrentHp.ToString();
+        if (_enemyCard != null && EnemyHealthText != null)
+            EnemyHealthText.text = healthComponent.CurrentHp.ToString();
     }
 
     private void HandleMaxHpChanged(int _)
@@ -182,8 +190,8 @@ public class CardView : MonoBehaviour
 
     private void HandleApChanged(int _)
     {
-        if (_playerCard != null && _playerCard.Data != null && playerApText != null)
-            playerApText.text = $"{_playerCard.Data.CurrentAp}/{_playerCard.Data.MaxAp}";
+        if (_playerCard != null && _playerCard.Data != null && PlayerApText != null)
+            PlayerApText.text = $"{_playerCard.Data.CurrentAp}/{_playerCard.Data.MaxAp}";
     }
 
     private void HandleMaxApChanged(int _)
@@ -193,8 +201,8 @@ public class CardView : MonoBehaviour
 
     private void HandleAttackChanged(int _)
     {
-        if (_enemyCard != null && _enemyCard.Data != null && enemyAttackText != null)
-            enemyAttackText.text = _enemyCard.Data.Attack.ToString();
+        if (_enemyCard != null && _enemyCard.Data != null && EnemyAttackText != null)
+            EnemyAttackText.text = _enemyCard.Data.Attack.ToString();
     }
 
     private void HandleDefenseChanged(int _)
@@ -203,8 +211,8 @@ public class CardView : MonoBehaviour
 
     private void HandleApCostChanged(int _)
     {
-        if (_actionCard != null && _actionCard.Data != null && actionCostText != null)
-            actionCostText.text = $"Cost: {_actionCard.Data.ApCost}";
+        if (_actionCard != null && _actionCard.Data != null && ActionCostText != null)
+            ActionCostText.text = $"Cost: {_actionCard.Data.ApCost}";
     }
 
     private void HandleDamageValueChanged(int _)
@@ -243,38 +251,43 @@ public class CardView : MonoBehaviour
         if (data == null) return;
 
         // 1. 刷新通用信息
-        if (cardImage != null)
+        if (CardImage != null)
         {
             Sprite sprite = data.GetSprite();
-            cardImage.sprite = sprite;
-            cardImage.enabled = (sprite != null);
+            CardImage.sprite = sprite;
+            CardImage.enabled = sprite != null;
         }
 
-        if (nameText != null)
-            nameText.text = data.CardName;
+        if (NameText != null)
+            NameText.text = data.CardName;
 
-        if (descriptionText != null)
-            descriptionText.text = data.Description;
+        if (DescriptionText != null)
+            DescriptionText.text = data.Description;
         
         //TODO 添加新类型特殊属性刷新
 
         // 2. 玩家属性刷新
         if (data is PlayerData playerData)
         {   
-            if (playerApText != null) playerApText.text = $"{playerData.CurrentAp}/{playerData.MaxAp}";
-            if (playerHpText != null) playerHpText.text = $"{playerData.CurrentHp}/{playerData.MaxHp}";
+            if (PlayerApText != null)
+                PlayerApText.text = $"{playerData.CurrentAp}/{playerData.MaxAp}";
+
+            if (PlayerHpText != null)
+                PlayerHpText.text = $"{playerData.CurrentHp}/{playerData.MaxHp}";
         }
         // 3. 敌人属性刷新
         else if (data is EnemyData enemyData)
         {
-            if (enemyAttackText != null) enemyAttackText.text = enemyData.Attack.ToString();
-            if (enemyHealthText != null) enemyHealthText.text = enemyData.CurrentHp.ToString();
+            if (EnemyAttackText != null)
+                EnemyAttackText.text = enemyData.Attack.ToString();
+
+            if (EnemyHealthText != null)
+                EnemyHealthText.text = enemyData.CurrentHp.ToString();
         }
         else if (data is ActionData actionData)
         {
-            if (actionCostText != null) actionCostText.text = $"Cost: {actionData.ApCost}";
+            if (ActionCostText != null)
+                ActionCostText.text = $"Cost: {actionData.ApCost}";
         }
-
-
     }
 }

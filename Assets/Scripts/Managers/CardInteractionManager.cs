@@ -5,33 +5,33 @@ using UnityEngine;
 /// </summary>
 public class CardInteractionManager : MonoBehaviour
 {
-    private static CardInteractionManager _instance;
+    private static CardInteractionManager instance;
     
     public static CardInteractionManager Instance
     {
         get
         {
-            if (_instance == null)
+            if (instance == null)
             {
-                _instance = FindAnyObjectByType<CardInteractionManager>();
-                if (_instance == null)
+                instance = FindAnyObjectByType<CardInteractionManager>();
+                if (instance == null)
                 {
                     Debug.LogError("CardInteractionManager 未找到！请确保场景中存在 CardInteractionManager 对象。");
                 }
             }
-            return _instance;
+            return instance;
         }
     }
 
     void Awake()
     {
-        if (_instance != null && _instance != this)
+        if (instance != null && instance != this)
         {
             Destroy(gameObject);
             return;
         }
         
-        _instance = this;
+        instance = this;
         DontDestroyOnLoad(gameObject);
         
         // 初始化时列出所有注册的策略（调试用）
@@ -48,7 +48,6 @@ public class CardInteractionManager : MonoBehaviour
     {
         // 通过策略工厂获取合适的交互处理器
         ICardInteraction interaction = CardInteractionStrategyFactory.GetStrategy(sourceCard, targetCard);
-        
         if (interaction == null)
         {
             Debug.LogWarning($"[CardInteractionManager] 未找到适合的交互处理器 - 源卡牌: {sourceCard.CardName} ({sourceCard.Category})");

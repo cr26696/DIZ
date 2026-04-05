@@ -27,7 +27,7 @@ public class GameManager : MonoBehaviour
         Defeat      // 玩家失败（敌人获胜）
     }
 
-    private static GameManager _instance;
+    private static GameManager instance;
     
     /// <summary>
     /// 单例实例
@@ -36,28 +36,25 @@ public class GameManager : MonoBehaviour
     {
         get
         {
-            if (_instance == null)
+            if (instance == null)
             {
-                _instance = FindAnyObjectByType<GameManager>();
-                if (_instance == null)
+                instance = FindAnyObjectByType<GameManager>();
+                if (instance == null)
                 {
                     Debug.LogError("GameManager 未找到！请确保场景中存在 GameManager 对象。");
                 }
             }
-            return _instance;
+            return instance;
         }
     }
 
-    [Header("Game Settings")]
-    public int maxPlayerAP = 3;  // 玩家最大 AP（仅作为默认值，实际从 PlayerCard.Data.MaxAp 读取）
-    
     [Header("Current Game State")]
-    public GameState currentGameState = GameState.PlayerTurn;  // 当前游戏状态
+    public GameState CurrentGameState = GameState.PlayerTurn;  // 当前游戏状态
     
     [Header("Battle Data")]
     // 敌人数据（待迁移至 EnemyCard）
-    public int enemyHP = 20;
-    public int enemyMaxHP = 20;
+    public int EnemyHp = 20;
+    public int EnemyMaxHp = 20;
     
     [Header("Player Card Reference")]
     [Tooltip("玩家卡牌引用（自动查找或手动指定）")]
@@ -71,18 +68,18 @@ public class GameManager : MonoBehaviour
     /// <summary>
     /// 战斗结束事件
     /// </summary>
-    public event Action<BattleResult> OnBattleEnded;
+    public event Action<BattleResult> BattleEnded;
 
     void Awake()
     {
         // 单例模式：确保场景中只有一个 GameManager 实例
-        if (_instance != null && _instance != this)
+        if (instance != null && instance != this)
         {
             Destroy(gameObject);
             return;
         }
         
-        _instance = this;
+        instance = this;
         // 可选：跨场景保持（如果需要的话）
         // DontDestroyOnLoad(gameObject);
     }
@@ -101,7 +98,7 @@ public class GameManager : MonoBehaviour
         playerCard = FindAnyObjectByType<PlayerCard>();
     }
 
-    public bool validPlayerCard()
+    public bool ValidPlayerCard()
     {
         if (playerCard == null)
         {
@@ -125,11 +122,11 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerHP(int amount)
     {
-        if (!validPlayerCard()) return;
+        if (!ValidPlayerCard()) return;
         
         //TODO 优化，危险代码
         int oldHP = playerCard.Data.CurrentHp;
-        playerCard.changeHP(amount);
+        playerCard.ChangeHp(amount);
         // Debug.Log($"玩家 HP 变更：{amount:+#;-#;0}, 当前 HP: {playerCard.Data.CurrentHp}/{playerCard.Data.MaxHp}");
         
         // 检测玩家是否战败
@@ -146,18 +143,18 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdatePlayerAP(int amount)
     {
-        if (!validPlayerCard()) return;
-        playerCard.changeAP(amount);
+        if (!ValidPlayerCard()) return;
+        playerCard.ChangeAp(amount);
         // Debug.Log($"[GameManager] 玩家 AP 变更： {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
     }
     
     /// <summary>
-    /// 补充玩家 AP
+    /// 恢复玩家 AP 至其最大值
     /// </summary>
-    public void SetPlayerAP(int value)
+    public void RestorePlayerAP()
     {
-        if (!validPlayerCard()) return;
-        playerCard.restoreAP();
+        if (!ValidPlayerCard()) return;
+        playerCard.RestoreAp();
         Debug.Log($"[GameManager]已恢复玩家 AP: {playerCard.Data.CurrentAp}/{playerCard.Data.MaxAp}");
     }
     
@@ -171,12 +168,12 @@ public class GameManager : MonoBehaviour
     /// <param name="amount">变化量（正数增加，负数减少）</param>
     public void UpdateEnemyHP(int amount)
     {
-        int oldHP = enemyHP;
-        enemyHP = Mathf.Clamp(enemyHP + amount, 0, enemyMaxHP);
-        Debug.Log($"敌人 HP 变更：{amount:+#;-#;0}, 当前 HP: {enemyHP}/{enemyMaxHP}");
+        int oldHP = EnemyHp;
+        EnemyHp = Mathf.Clamp(EnemyHp + amount, 0, EnemyMaxHp);
+        Debug.Log($"敌人 HP 变更：{amount:+#;-#;0}, 当前 HP: {EnemyHp}/{EnemyMaxHp}");
         
         // 检测敌人是否被击败
-        if (enemyHP == 0 && oldHP > 0)
+        if (EnemyHp == 0 && oldHP > 0)
         {
             Debug.Log("敌人 HP 归零，战斗胜利！");
             TriggerBattleEnd(BattleResult.Victory);
@@ -188,7 +185,7 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void SetEnemyHP(int value)
     {
-        enemyHP = Mathf.Clamp(value, 0, enemyMaxHP);
+        EnemyHp = Mathf.Clamp(value, 0, EnemyMaxHp);
     }
     
     #endregion
@@ -199,16 +196,13 @@ public class GameManager : MonoBehaviour
     private void TriggerBattleEnd(BattleResult result)
     {
         // 如果游戏已经结束，不再重复触发
-        if (currentGameState == GameState.GameOver)
-        {
-            return;
-        }
+        if (CurrentGameState == GameState.GameOver) return;
         
         // 切换到游戏结束状态
         SetGameState(GameState.GameOver);
         
         // 触发事件
-        OnBattleEnded?.Invoke(result);
+        BattleEnded?.Invoke(result);
         
         // 记录战斗日志
         string logMessage = result switch
@@ -219,9 +213,7 @@ public class GameManager : MonoBehaviour
         };
         
         if (BattleLogPanel.Instance != null)
-        {
             BattleLogPanel.Instance.AddLogEntry(logMessage);
-        }
     }
 
     /// <summary>
@@ -230,9 +222,8 @@ public class GameManager : MonoBehaviour
     /// </summary>
     public void EndTurn()
     {
-        //恢复玩家 AP 至最大值（使用 Clamp 确保数值合法）
-        SetPlayerAP(maxPlayerAP);
-        Debug.Log($"玩家 AP 已恢复至 {maxPlayerAP}");
+        // 恢复玩家 AP 至玩家卡牌数据中的最大值
+        RestorePlayerAP();
         
         
         //切换游戏状态到敌人回合
@@ -261,8 +252,8 @@ public class GameManager : MonoBehaviour
     /// <param name="newState">新的游戏状态</param>
     public void SetGameState(GameState newState)
     {
-        GameState oldState = currentGameState;
-        currentGameState = newState;
+        GameState oldState = CurrentGameState;
+        CurrentGameState = newState;
         
         Debug.Log($"游戏状态变更：{oldState} → {newState}");
         
@@ -289,7 +280,7 @@ public class GameManager : MonoBehaviour
         Debug.Log("玩家回合开始");
         
         // 1. 恢复玩家 AP
-        SetPlayerAP(maxPlayerAP);
+        RestorePlayerAP();
         
         // 2. 发牌（每回合 3 张牌）
         if (CardDealer.Instance != null)

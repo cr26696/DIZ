@@ -2,29 +2,33 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
+using UnityEngine.Serialization;
 
 public class BattleLogPanel : MonoBehaviour
 {
     [Header("ScrollView References")]
     [Tooltip("ScrollView 的 Content 对象（Viewport 下的子物体）")]
-    public Transform content;
+    [FormerlySerializedAs("content")]
+    public Transform Content;
     
     [Header("Log Prefab")]
     [Tooltip("日志条目预制体（使用 TextMeshProUGUI）")]
-    public GameObject logEntryPrefab;
+    [FormerlySerializedAs("logEntryPrefab")]
+    public GameObject LogEntryPrefab;
 
     [Header("Settings")]
     [Tooltip("最大保留的日志条数，超过后会复用最旧的记录")]
-    public int maxLogEntries = 20;
+    [FormerlySerializedAs("maxLogEntries")]
+    public int MaxLogEntries = 20;
 
     // 单例模式
     public static BattleLogPanel Instance { get; private set; }
 
     // 用于维护日志顺序的列表（对象池）
-    private List<GameObject> _logEntries = new List<GameObject>();
+    private List<GameObject> logEntries = new List<GameObject>();
     
     // 当前已创建的日志条目数量
-    private int _currentCount = 0;
+    private int currentCount = 0;
 
     // 提取魔法数字为常量
     private const float SCROLLBAR_WIDTH = 30f;
@@ -58,13 +62,13 @@ public class BattleLogPanel : MonoBehaviour
     public void AddLogEntry(string message)
     {
         // 验证必需的对象是否已设置
-        if (content == null)
+        if (Content == null)
         {
             Debug.LogError("Content 未设置！请在 Inspector 中绑定 ScrollView 的 Content 对象（位于 Viewport 下）");
             return;
         }
         
-        if (logEntryPrefab == null)
+        if (LogEntryPrefab == null)
         {
             Debug.LogError("日志预制体未设置！请在 Inspector 中绑定 logEntryPrefab");
             return;
@@ -73,16 +77,16 @@ public class BattleLogPanel : MonoBehaviour
         GameObject targetEntry;
         
         // 如果已达到最大数量，移除最旧的条目并复用它
-        if (_currentCount >= maxLogEntries)
+        if (currentCount >= MaxLogEntries)
         {
             // 获取最旧的日志条目（列表的第一个）
-            GameObject oldestEntry = _logEntries[0];
+            GameObject oldestEntry = logEntries[0];
             
             // 从列表中移除
-            _logEntries.RemoveAt(0);
+            logEntries.RemoveAt(0);
             
             // 移动到列表末尾（作为最新的）
-            _logEntries.Add(oldestEntry);
+            logEntries.Add(oldestEntry);
             
             // 设置其父节点为 content（确保在层级中也是最后一个）
             oldestEntry.transform.SetAsLastSibling();
@@ -94,28 +98,28 @@ public class BattleLogPanel : MonoBehaviour
         else
         {
             // 创建新的日志条目
-            targetEntry = Instantiate(logEntryPrefab, content);
-            _currentCount++;
-            _logEntries.Add(targetEntry);
+            targetEntry = Instantiate(LogEntryPrefab, Content);
+            currentCount++;
+            logEntries.Add(targetEntry);
             
-            // 重置本地位置，确保正确排列
-            RectTransform rectTransform = targetEntry.GetComponent<RectTransform>();
-            if (rectTransform != null)
-            {
-                rectTransform.localPosition = Vector3.zero;
-                rectTransform.localRotation = Quaternion.identity;
-                rectTransform.localScale = Vector3.one;
+            // // 重置本地位置，确保正确排列
+            // RectTransform rectTransform = targetEntry.GetComponent<RectTransform>();
+            // if (rectTransform != null)
+            // {
+            //     rectTransform.localPosition = Vector3.zero;
+            //     rectTransform.localRotation = Quaternion.identity;
+            //     rectTransform.localScale = Vector3.one;
                 
-                // 设置锚点，让条目宽度填满父容器
-                rectTransform.anchorMin = new Vector2(0, 1);
-                rectTransform.anchorMax = new Vector2(1, 1);
-                rectTransform.pivot = new Vector2(0, 1);
-                rectTransform.sizeDelta = new Vector2(-SCROLLBAR_WIDTH, 0);
-            }
-            else
-            {
-                Debug.LogWarning("日志预制体缺少 RectTransform 组件！");
-            }
+            //     // 设置锚点，让条目宽度填满父容器
+            //     rectTransform.anchorMin = new Vector2(0, 1);
+            //     rectTransform.anchorMax = new Vector2(1, 1);
+            //     rectTransform.pivot = new Vector2(0, 1);
+            //     rectTransform.sizeDelta = new Vector2(-SCROLLBAR_WIDTH, 0);
+            // }
+            // else
+            // {
+            //     Debug.LogWarning("日志预制体缺少 RectTransform 组件！");
+            // }
         }
         
         // 更新日志内容

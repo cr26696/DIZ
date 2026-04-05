@@ -20,19 +20,19 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
     [SerializeField] private float moveSpeedLimit = (float)(2560 * 0.5 / 0.16 * 0.8);// pixels per sec  
 
     [Header("Selection")]
-    public bool selected;
-    public float selectionOffset = 50;
+    public bool Selected;
+    public float SelectionOffset = 50;
     private float pointerDownTime;
     private float pointerUpTime;
 
     [Header("Visual")]
     [SerializeField] private GameObject cardVisualPrefab;
-    [HideInInspector] public BalatroCardVisual cardVisual;
+    [HideInInspector] public BalatroCardVisual CardVisual;
 
     [Header("States")]
-    public bool isHovering;
-    public bool isDragging;
-    [HideInInspector] public bool wasDragged;
+    public bool IsHovering;
+    public bool IsDragging;
+    [HideInInspector] public bool WasDragged;
 
     [Header("Events")]
     [HideInInspector] public UnityEvent<BalatroCard> PointerEnterEvent;
@@ -56,16 +56,16 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         if (!instantiateVisual)
             return;
         visualHandler = FindAnyObjectByType<BalatroVisualCardsHandler>();
-        cardVisual = Instantiate(cardVisualPrefab, visualHandler ? visualHandler.transform : canvas.transform).GetComponent<BalatroCardVisual>();
+        CardVisual = Instantiate(cardVisualPrefab, visualHandler ? visualHandler.transform : canvas.transform).GetComponent<BalatroCardVisual>();
         
-        cardVisual.Initialize(this);
+        CardVisual.Initialize(this);
     }
 
     void Update()
     {
         //TODO 改到drag中
         ClampPosition();
-        if (isDragging)
+        if (IsDragging)
         {
             Vector2 targetPosition = Input.mousePosition - offset;
             Vector2 direction = (targetPosition - (Vector2)transform.position).normalized;
@@ -92,12 +92,12 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         // Vector2 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         Vector2 mousePosition = Input.mousePosition;
         offset = mousePosition - (Vector2)transform.position;
-        isDragging = true;
+        IsDragging = true;
         // canvas.GetComponent<GraphicRaycaster>().enabled = false;
         CanvasGroup.blocksRaycasts = false;
         imageComponent.raycastTarget = false;
 
-        wasDragged = true;
+        WasDragged = true;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -107,7 +107,7 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
     public void OnEndDrag(PointerEventData eventData)
     {
         EndDragEvent.Invoke(this);
-        isDragging = false;
+        IsDragging = false;
         // canvas.GetComponent<GraphicRaycaster>().enabled = true;
         imageComponent.raycastTarget = true;
         CanvasGroup.blocksRaycasts = true;
@@ -118,7 +118,7 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         IEnumerator FrameWait()
         {
             yield return new WaitForEndOfFrame();
-            wasDragged = false;
+            WasDragged = false;
         }
     }
     // private void CheckDropZones()
@@ -144,13 +144,13 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
     public void OnPointerEnter(PointerEventData eventData)
     {
         PointerEnterEvent.Invoke(this);
-        isHovering = true;
+        IsHovering = true;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         PointerExitEvent.Invoke(this);
-        isHovering = false;
+        IsHovering = false;
     }
 
 
@@ -175,25 +175,25 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
         if (pointerUpTime - pointerDownTime > .2f)
             return;
 
-        if (wasDragged)
+        if (WasDragged)
             return;
 
-        selected = !selected;
-        SelectEvent.Invoke(this, selected);
+        Selected = !Selected;
+        SelectEvent.Invoke(this, Selected);
 
-        if (selected)
-            transform.localPosition += (cardVisual.transform.up * selectionOffset);
+        if (Selected)
+            transform.localPosition += (CardVisual.transform.up * SelectionOffset);
         else
             transform.localPosition = Vector3.zero;
     }
 
     public void Deselect()
     {
-        if (selected)
+        if (Selected)
         {
-            selected = false;
-            if (selected)
-                transform.localPosition += (cardVisual.transform.up * 50);
+            Selected = false;
+            if (Selected)
+                transform.localPosition += (CardVisual.transform.up * 50);
             else
                 transform.localPosition = Vector3.zero;
         }
@@ -217,7 +217,7 @@ public class BalatroCard : MonoBehaviour, IDragHandler, IBeginDragHandler, IEndD
 
     private void OnDestroy()
     {
-        if(cardVisual != null)
-        Destroy(cardVisual.gameObject);
+        if(CardVisual != null)
+        Destroy(CardVisual.gameObject);
     }
 }

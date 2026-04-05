@@ -8,45 +8,45 @@ public class CardObjectProvider : MonoBehaviour
 {
     [Header("Card Prototypes")]
     [Tooltip("行动卡通用预制体")]
-    public GameObject actionCardPrototype;
+    public GameObject ActionCardPrototype;
     
     [Tooltip("敌人卡通用预制体")]
-    public GameObject enemyCardPrototype;
+    public GameObject EnemyCardPrototype;
     
     [Tooltip("场景卡通用预制体")]
-    public GameObject locationCardPrototype;
+    public GameObject LocationCardPrototype;
     
-    private Dictionary<CardCategory, GameObject> _prototypeCache;
+    private Dictionary<CardCategory, GameObject> prototypeCache;
     
     /// <summary>
     /// 单例实例
     /// </summary>
-    private static CardObjectProvider _instance;
+    private static CardObjectProvider instance;
     public static CardObjectProvider Instance
     {
         get
         {
-            if (_instance == null)
+            if (instance == null)
             {
-                _instance = FindAnyObjectByType<CardObjectProvider>();
-                if (_instance == null)
+                instance = FindAnyObjectByType<CardObjectProvider>();
+                if (instance == null)
                 {
                     Debug.LogError("CardObjectProvider 未找到！请确保场景中存在挂载该脚本的对象。");
                 }
             }
-            return _instance;
+            return instance;
         }
     }
 
     void Awake()
     {
-        if (_instance != null && _instance != this)
+        if (instance != null && instance != this)
         {
             Destroy(gameObject);
             return;
         }
         
-        _instance = this;
+        instance = this;
         InitializePrototypeCache();
     }
     
@@ -55,18 +55,18 @@ public class CardObjectProvider : MonoBehaviour
     /// </summary>
     private void InitializePrototypeCache()
     {
-        _prototypeCache = new Dictionary<CardCategory, GameObject>();
+        prototypeCache = new Dictionary<CardCategory, GameObject>();
         
-        if (actionCardPrototype != null)
-            _prototypeCache[CardCategory.Action] = actionCardPrototype;
+        if (ActionCardPrototype != null)
+            prototypeCache[CardCategory.Action] = ActionCardPrototype;
         
-        if (enemyCardPrototype != null)
-            _prototypeCache[CardCategory.Enemy] = enemyCardPrototype;
+        if (EnemyCardPrototype != null)
+            prototypeCache[CardCategory.Enemy] = EnemyCardPrototype;
         
-        if (locationCardPrototype != null)
-            _prototypeCache[CardCategory.Location] = locationCardPrototype;
+        if (LocationCardPrototype != null)
+            prototypeCache[CardCategory.Location] = LocationCardPrototype;
         
-        Debug.Log($"[CardObjectProvider] 已缓存 {_prototypeCache.Count} 个卡牌原型");
+        Debug.Log($"[CardObjectProvider] 已缓存 {prototypeCache.Count} 个卡牌原型");
     }
     
     /// <summary>
@@ -84,7 +84,7 @@ public class CardObjectProvider : MonoBehaviour
         }
         
         // 1. 根据类别获取预制体
-        if (!_prototypeCache.TryGetValue(data.Category, out GameObject prototype))
+        if (!prototypeCache.TryGetValue(data.Category, out GameObject prototype))
         {
             Debug.LogError($"[CardObjectProvider] 未找到类别 {data.Category} 的预制体");
             return null;
@@ -106,15 +106,11 @@ public class CardObjectProvider : MonoBehaviour
         // 4. 通过反射调用 InitializeWithData（因为 Card 是泛型基类）
         var methodInfo = cardComponent.GetType().GetMethod("InitializeWithData");
         if (methodInfo != null)
-        {
             methodInfo.Invoke(cardComponent, new object[] { data });
-        }
         
         // 5. UI 由 Card 内事件驱动刷新，CardView 订阅后自动更新
         if (cardObj.GetComponent<CardView>() == null)
-        {
             Debug.LogWarning($"[CardObjectProvider] 卡牌 {data.CardId} 缺少 CardView 组件，UI 将不会显示");
-        }
         
         return cardComponent;
     }

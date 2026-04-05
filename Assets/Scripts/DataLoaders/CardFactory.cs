@@ -6,8 +6,8 @@ using UnityEngine;
 /// </summary>
 public class CardFactory
 {
-    private ICardDataSource _dataSource;
-    private Dictionary<CardCategory, GameObject> _prefabCache = new Dictionary<CardCategory, GameObject>();
+    private readonly ICardDataSource dataSource;
+    private readonly Dictionary<CardCategory, GameObject> prefabCache = new Dictionary<CardCategory, GameObject>();
     
     /// <summary>
     /// 构造函数
@@ -15,7 +15,7 @@ public class CardFactory
     /// <param name="dataSource">数据源实例</param>
     public CardFactory(ICardDataSource dataSource)
     {
-        _dataSource = dataSource;
+        this.dataSource = dataSource;
         InitializePrefabCache();
     }
     
@@ -26,12 +26,12 @@ public class CardFactory
     {
         // TODO: 预制体路径待配置，当前使用占位路径
         // 实际使用时需确保预制体存在于 Resources/Prefabs/Cards/ 目录
-        _prefabCache[CardCategory.Action] = Resources.Load<GameObject>("Prefabs/Cards/ActionCard");
-        _prefabCache[CardCategory.Enemy] = Resources.Load<GameObject>("Prefabs/Cards/EnemyCard");
-        _prefabCache[CardCategory.Location] = Resources.Load<GameObject>("Prefabs/Cards/LocationCard");
+        prefabCache[CardCategory.Action] = Resources.Load<GameObject>("Prefabs/Cards/ActionCard");
+        prefabCache[CardCategory.Enemy] = Resources.Load<GameObject>("Prefabs/Cards/EnemyCard");
+        prefabCache[CardCategory.Location] = Resources.Load<GameObject>("Prefabs/Cards/LocationCard");
         
         // 验证预制体是否加载成功
-        foreach (var kvp in _prefabCache)
+        foreach (var kvp in prefabCache)
         {
             if (kvp.Value == null)
             {
@@ -48,7 +48,7 @@ public class CardFactory
     /// <returns>创建的卡牌对象，失败返回 null</returns>
     public Card CreateCard(string cardId, Transform parent = null)
     {
-        if (!_dataSource.HasCardData(cardId))
+        if (!dataSource.HasCardData(cardId))
         {
             Debug.LogError($"[CardFactory] 卡牌数据不存在: {cardId}");
             return null;
@@ -58,13 +58,13 @@ public class CardFactory
         var category = DetermineCategory(cardId);
         
         // 2. 获取对应预制体
-        if (!_prefabCache.ContainsKey(category) || _prefabCache[category] == null)
+        if (!prefabCache.ContainsKey(category) || prefabCache[category] == null)
         {
             Debug.LogError($"[CardFactory] 预制体未配置: {category}");
             return null;
         }
         
-        var prefab = _prefabCache[category];
+        var prefab = prefabCache[category];
         
         // 3. 实例化预制体
         var instance = Object.Instantiate(prefab, parent);
@@ -96,9 +96,11 @@ public class CardFactory
     {
         if (cardId.StartsWith("action_"))
             return CardCategory.Action;
-        else if (cardId.StartsWith("enemy_"))
+
+        if (cardId.StartsWith("enemy_"))
             return CardCategory.Enemy;
-        else if (cardId.StartsWith("scene_") || cardId.StartsWith("location_"))
+
+        if (cardId.StartsWith("scene_") || cardId.StartsWith("location_"))
             return CardCategory.Location;
         
         // 默认尝试从数据源查询
@@ -114,40 +116,46 @@ public class CardFactory
         switch (category)
         {
             case CardCategory.Action:
-                var actionCard = card as ActionCard;
-                if (actionCard != null)
-                {
-                    var data = _dataSource.LoadCardData<ActionData>(cardId);
-                    if (data != null)
-                    {
-                        actionCard.InitializeWithData(data);
-                    }
-                }
+                InitializeActionCard(card, cardId);
                 break;
                 
             case CardCategory.Enemy:
-                var enemyCard = card as EnemyCard;
-                if (enemyCard != null)
-                {
-                    var data = _dataSource.LoadCardData<EnemyData>(cardId);
-                    if (data != null)
-                    {
-                        enemyCard.InitializeWithData(data);
-                    }
-                }
+                InitializeEnemyCard(card, cardId);
                 break;
                 
             case CardCategory.Location:
-                var locationCard = card as LocationCard;
-                if (locationCard != null)
-                {
-                    var data = _dataSource.LoadCardData<SceneData>(cardId);
-                    if (data != null)
-                    {
-                        locationCard.InitializeWithData(data);
-                    }
-                }
+                InitializeLocationCard(card, cardId);
                 break;
         }
+    }
+
+    private void InitializeActionCard(Card card, string cardId)
+    {
+        if (card is not ActionCard actionCard) return;
+
+        var data = dataSource.LoadCardData<ActionData>(cardId);
+        if (data == null) return;
+
+        actionCard.InitializeWithData(data);
+    }
+
+    private void InitializeEnemyCard(Card card, string cardId)
+    {
+        if (card is not EnemyCard enemyCard) return;
+
+        var data = dataSource.LoadCardData<EnemyData>(cardId);
+        if (data == null) return;
+
+        enemyCard.InitializeWithData(data);
+    }
+
+    private void InitializeLocationCard(Card card, string cardId)
+    {
+        if (card is not LocationCard locationCard) return;
+
+        var data = dataSource.LoadCardData<SceneData>(cardId);
+        if (data == null) return;
+
+        locationCard.InitializeWithData(data);
     }
 }

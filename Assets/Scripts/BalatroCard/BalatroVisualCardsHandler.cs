@@ -5,11 +5,11 @@ using UnityEngine;
 public class BalatroVisualCardsHandler : MonoBehaviour
 {
 
-    public static BalatroVisualCardsHandler instance;
+    public static BalatroVisualCardsHandler Instance;
 
     private void Awake()
     {
-        instance = this;
+        Instance = this;
     }
     // Start is called before the first frame update
     void Start()

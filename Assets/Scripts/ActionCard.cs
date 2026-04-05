@@ -7,7 +7,7 @@ using System;
 [RequireComponent(typeof(CardInfoViewer))]
 public class ActionCard : Card<ActionData>
 {
-    private bool _hasPublishedInitialData;
+    private bool hasPublishedInitialData;
 
     public event Action<int> ApCostChanged;
     public event Action<int> DamageValueChanged;
@@ -21,15 +21,10 @@ public class ActionCard : Card<ActionData>
         // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
         if (Data == null)
         {
-            var defaultData = new ActionData();
-            defaultData.CardId = "action_default";
-            defaultData.CardName = "默认行动";
-            defaultData.ActionType = ActionType.Attack;
-            defaultData.ApCost = 1;
-            defaultData.DamageValue = 5;
-            InitializeWithData(defaultData);
+            InitializeWithData(CreateDefaultData());
         }
-        else if (!_hasPublishedInitialData)
+
+        if (!hasPublishedInitialData)
         {
             PublishAllChangedEvents();
         }
@@ -39,7 +34,7 @@ public class ActionCard : Card<ActionData>
 
     protected override void OnDataInitialized()
     {
-        _hasPublishedInitialData = true;
+        hasPublishedInitialData = true;
         PublishAllChangedEvents();
     }
 
@@ -53,6 +48,18 @@ public class ActionCard : Card<ActionData>
         OnApCostChanged(Data.ApCost);
         OnDamageValueChanged(Data.DamageValue);
         OnHealValueChanged(Data.HealValue);
+    }
+
+    private static ActionData CreateDefaultData()
+    {
+        return new ActionData
+        {
+            CardId = "action_default",
+            CardName = "默认行动",
+            ActionType = ActionType.Attack,
+            ApCost = 1,
+            DamageValue = 5
+        };
     }
 
     public void SetApCost(int value)

@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class HealSelfInteraction : ICardInteraction
 {
-    public bool validateInteract(Card sourceCard, Card targetCard = null)
+    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
         // 检查源卡牌是否为行动卡且类型为治疗
         if (!(sourceCard is ActionCard actionCard))
@@ -31,7 +31,7 @@ public class HealSelfInteraction : ICardInteraction
     public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
         // 前置校验：确保交互合法
-        if (!validateInteract(sourceCard, targetCard))
+        if (!ValidateInteract(sourceCard, targetCard))
         {
             Debug.LogError("[HealSelfInteraction] 尝试执行无效的治疗交互！");
             return false;
@@ -53,9 +53,7 @@ public class HealSelfInteraction : ICardInteraction
         
         // 添加战斗日志
         if (BattleLogPanel.Instance != null)
-        {
             BattleLogPanel.Instance.AddLogEntry($"Player used {actionCard.Data.CardName}, restored {actionCard.Data.HealValue} HP!");
-        }
         
         return true;
     }

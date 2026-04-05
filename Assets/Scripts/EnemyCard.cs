@@ -8,8 +8,8 @@ using System;
 [RequireComponent(typeof(HealthComponent))]
 public class EnemyCard : Card<EnemyData>
 {
-    private bool _hasPublishedInitialData;
-    private IHealthComponent _healthComponent;
+    private bool hasPublishedInitialData;
+    private IHealthComponent healthComponent;
 
     public event Action<int> HpChanged;
     public event Action<int> MaxHpChanged;
@@ -21,12 +21,11 @@ public class EnemyCard : Card<EnemyData>
 
     void Awake()
     {
-        _healthComponent = GetComponent<IHealthComponent>();
-        if (_healthComponent != null)
-        {
-            _healthComponent.HpChanged += OnHpChanged;
-            _healthComponent.MaxHpChanged += OnMaxHpChanged;
-        }
+        healthComponent = GetComponent<IHealthComponent>();
+        if (healthComponent == null) return;
+
+        healthComponent.HpChanged += OnHpChanged;
+        healthComponent.MaxHpChanged += OnMaxHpChanged;
     }
 
     void Start()
@@ -34,16 +33,12 @@ public class EnemyCard : Card<EnemyData>
         // 如果未通过 Factory 注入数据，使用默认数据（兼容旧逻辑）
         if (Data == null)
         {
-            var defaultData = new EnemyData();
-            defaultData.CardId = "enemy_default";
-            defaultData.CardName = "默认敌人";
-            defaultData.MaxHp = 100;
-            defaultData.CurrentHp = 100;
-            defaultData.Attack = 10;
-            defaultData.Defense = 5;
-            InitializeWithData(defaultData);
+            InitializeWithData(CreateDefaultEnemyData());
         }
-        else if (!_hasPublishedInitialData)
+
+        healthComponent.SyncFromCardData(Data);
+
+        if (!hasPublishedInitialData)
         {
             PublishAllChangedEvents();
         }
@@ -53,16 +48,15 @@ public class EnemyCard : Card<EnemyData>
 
     void OnDestroy()
     {
-        if (_healthComponent != null)
-        {
-            _healthComponent.HpChanged -= OnHpChanged;
-            _healthComponent.MaxHpChanged -= OnMaxHpChanged;
-        }
+        if (healthComponent == null) return;
+
+        healthComponent.HpChanged -= OnHpChanged;
+        healthComponent.MaxHpChanged -= OnMaxHpChanged;
     }
 
     protected override void OnDataInitialized()
     {
-        _hasPublishedInitialData = true;
+        hasPublishedInitialData = true;
         PublishAllChangedEvents();
     }
 
@@ -73,7 +67,7 @@ public class EnemyCard : Card<EnemyData>
         OnCardNameChanged(Data.CardName);
         OnDescriptionChanged(Data.Description);
         OnCardImageChanged(Data.GetSprite());
-        if (_healthComponent == null)
+        if (healthComponent == null)
         {
             OnMaxHpChanged(Data.MaxHp);
             OnHpChanged(Data.CurrentHp);
@@ -82,11 +76,24 @@ public class EnemyCard : Card<EnemyData>
         OnDefenseChanged(Data.Defense);
     }
 
+    private static EnemyData CreateDefaultEnemyData()
+    {
+        return new EnemyData
+        {
+            CardId = "enemy_default",
+            CardName = "默认敌人",
+            MaxHp = 100,
+            CurrentHp = 100,
+            Attack = 10,
+            Defense = 5
+        };
+    }
+
     public void ChangeHp(int amount)
     {
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.ChangeHp(amount);
+            healthComponent.ChangeHp(amount);
             SyncHealthToData();
             return;
         }
@@ -98,9 +105,9 @@ public class EnemyCard : Card<EnemyData>
 
     public void SetCurrentHp(int value)
     {
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.SetCurrentHp(value);
+            healthComponent.SetCurrentHp(value);
             SyncHealthToData();
             return;
         }
@@ -112,9 +119,9 @@ public class EnemyCard : Card<EnemyData>
 
     public void SetMaxHp(int value)
     {
-        if (_healthComponent != null)
+        if (healthComponent != null)
         {
-            _healthComponent.SetMaxHp(value);
+            healthComponent.SetMaxHp(value);
             SyncHealthToData();
             return;
         }
@@ -127,9 +134,9 @@ public class EnemyCard : Card<EnemyData>
 
     private void SyncHealthToData()
     {
-        if (Data == null || _healthComponent == null) return;
+        if (Data == null || healthComponent == null) return;
 
-        _healthComponent.SyncToCardData(Data);
+        healthComponent.SyncToCardData(Data);
     }
 
     public void SetAttack(int value)
@@ -184,7 +191,5 @@ public class EnemyCard : Card<EnemyData>
     /// 检查是否为敌人卡牌（用于类型判断）
     /// </summary>
     public bool IsEnemyCard()
-    {
-        return true;
-    }
+        => true;
 }

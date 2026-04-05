@@ -4,10 +4,10 @@ using DG.Tweening;
 
 public class BalatroCardVisual : MonoBehaviour
 {
-    private bool initalize = false;
+    private bool initialized = false;
 
     [Header("Card")]
-    public BalatroCard parentCard;
+    public BalatroCard ParentCard;
     private Transform cardTransform;
     [SerializeField] private Vector3 rotationDelta;
     private int savedIndex;
@@ -15,7 +15,7 @@ public class BalatroCardVisual : MonoBehaviour
     private Canvas canvas;
 
     [Header("References")]
-    public Transform visualShadow;
+    public Transform VisualShadow;
     private float shadowOffset = 20;
     private Vector2 shadowDistance;
     private Canvas shadowCanvas;
@@ -62,38 +62,38 @@ public class BalatroCardVisual : MonoBehaviour
 
     private void Start()
     {
-        shadowDistance = visualShadow.localPosition;
+        shadowDistance = VisualShadow.localPosition;
     }
 
     public void Initialize(BalatroCard target, int index = 0)
     {
         //Declarations
-        parentCard = target;
+        ParentCard = target;
         cardTransform = target.transform;
         canvas = GetComponent<Canvas>();
-        shadowCanvas = visualShadow.GetComponent<Canvas>();
+        shadowCanvas = VisualShadow.GetComponent<Canvas>();
 
         //Event Listening
-        parentCard.PointerEnterEvent.AddListener(PointerEnter);
-        parentCard.PointerExitEvent.AddListener(PointerExit);
-        parentCard.BeginDragEvent.AddListener(BeginDrag);
-        parentCard.EndDragEvent.AddListener(EndDrag);
-        parentCard.PointerDownEvent.AddListener(PointerDown);
-        parentCard.PointerUpEvent.AddListener(PointerUp);
-        parentCard.SelectEvent.AddListener(Select);
+        ParentCard.PointerEnterEvent.AddListener(PointerEnter);
+        ParentCard.PointerExitEvent.AddListener(PointerExit);
+        ParentCard.BeginDragEvent.AddListener(BeginDrag);
+        ParentCard.EndDragEvent.AddListener(EndDrag);
+        ParentCard.PointerDownEvent.AddListener(PointerDown);
+        ParentCard.PointerUpEvent.AddListener(PointerUp);
+        ParentCard.SelectEvent.AddListener(Select);
 
         //Initialization
-        initalize = true;
+        initialized = true;
     }
 
     public void UpdateIndex(int length)
     {
-        transform.SetSiblingIndex(parentCard.transform.parent.GetSiblingIndex());
+        transform.SetSiblingIndex(ParentCard.transform.parent.GetSiblingIndex());
     }
 
     void Update()
     {
-        if (!initalize || parentCard == null) return;
+        if (!initialized || ParentCard == null) return;
 
         HandPositioning();
         SmoothFollow();
@@ -104,14 +104,14 @@ public class BalatroCardVisual : MonoBehaviour
 
     private void HandPositioning()
     {
-        curveYOffset = (curve.positioning.Evaluate(parentCard.NormalizedPosition()) * curve.positioningInfluence) * parentCard.SiblingAmount();
-        curveYOffset = parentCard.SiblingAmount() < 5 ? 0 : curveYOffset;
-        curveRotationOffset = curve.rotation.Evaluate(parentCard.NormalizedPosition());
+        curveYOffset = (curve.Positioning.Evaluate(ParentCard.NormalizedPosition()) * curve.PositioningInfluence) * ParentCard.SiblingAmount();
+        curveYOffset = ParentCard.SiblingAmount() < 5 ? 0 : curveYOffset;
+        curveRotationOffset = curve.Rotation.Evaluate(ParentCard.NormalizedPosition());
     }
 
     private void SmoothFollow()
     {
-        Vector3 verticalOffset = (Vector3.up * (parentCard.isDragging ? 0 : curveYOffset));
+        Vector3 verticalOffset = (Vector3.up * (ParentCard.IsDragging ? 0 : curveYOffset));
         transform.position = Vector3.Lerp(transform.position, cardTransform.position + verticalOffset, followSpeed * Time.deltaTime);
     }
 
@@ -125,7 +125,7 @@ public class BalatroCardVisual : MonoBehaviour
         Vector3 movement = currentRect.position - (Vector3)targetScreenPos;
         // Debug.Log("movement: " + movement);
         movementDelta = Vector3.Lerp(movementDelta, movement,  followSpeed * Time.deltaTime);
-        Vector3 movementRotation = (parentCard.isDragging ? movementDelta : movement) * rotationAmount;
+        Vector3 movementRotation = (ParentCard.IsDragging ? movementDelta : movement) * rotationAmount;
         rotationDelta = Vector3.Lerp(rotationDelta, movementRotation, rotationSpeed * Time.deltaTime);
         // Debug.Log("movement: " + movement + " movementDelta: " + movementDelta + " rotationDelta: " + rotationDelta);
         transform.eulerAngles = new Vector3(transform.eulerAngles.x, transform.eulerAngles.y, Mathf.Clamp(rotationDelta.x, -60, 60));
@@ -135,13 +135,13 @@ public class BalatroCardVisual : MonoBehaviour
 
     private void CardTilt()
     {
-        savedIndex = parentCard.isDragging ? savedIndex : parentCard.ParentIndex();
-        float sine = Mathf.Sin(Time.time + savedIndex) * (parentCard.isHovering ? .2f : 1);
-        float cosine = Mathf.Cos(Time.time + savedIndex) * (parentCard.isHovering ? .2f : 1);
+        savedIndex = ParentCard.IsDragging ? savedIndex : ParentCard.ParentIndex();
+        float sine = Mathf.Sin(Time.time + savedIndex) * (ParentCard.IsHovering ? .2f : 1);
+        float cosine = Mathf.Cos(Time.time + savedIndex) * (ParentCard.IsHovering ? .2f : 1);
         Vector3 offset = transform.position - Input.mousePosition;
-        float tiltX = parentCard.isHovering ? ((offset.y * -1) * manualTiltAmount) : 0;
-        float tiltY = parentCard.isHovering ? ((offset.x) * manualTiltAmount) : 0;
-        float tiltZ = parentCard.isDragging ? tiltParent.eulerAngles.z : (curveRotationOffset * (curve.rotationInfluence * parentCard.SiblingAmount()));
+        float tiltX = ParentCard.IsHovering ? ((offset.y * -1) * manualTiltAmount) : 0;
+        float tiltY = ParentCard.IsHovering ? ((offset.x) * manualTiltAmount) : 0;
+        float tiltZ = ParentCard.IsDragging ? tiltParent.eulerAngles.z : (curveRotationOffset * (curve.RotationInfluence * ParentCard.SiblingAmount()));
 
         float lerpX = Mathf.LerpAngle(tiltParent.eulerAngles.x, tiltX + (sine * autoTiltAmount), tiltSpeed * Time.deltaTime);
         float lerpY = Mathf.LerpAngle(tiltParent.eulerAngles.y, tiltY + (cosine * autoTiltAmount), tiltSpeed * Time.deltaTime);
@@ -196,7 +196,7 @@ public class BalatroCardVisual : MonoBehaviour
 
     private void PointerExit(BalatroCard card)
     {
-        if (!parentCard.wasDragged)
+        if (!ParentCard.WasDragged)
             transform.DOScale(1, scaleTransition).SetEase(scaleEase);
     }
 
@@ -206,7 +206,7 @@ public class BalatroCardVisual : MonoBehaviour
             transform.DOScale(longPress ? scaleOnHover : scaleOnSelect, scaleTransition).SetEase(scaleEase);
         canvas.overrideSorting = false;
 
-        visualShadow.localPosition = shadowDistance;
+        VisualShadow.localPosition = shadowDistance;
         shadowCanvas.overrideSorting = true;
     }
 
@@ -215,7 +215,7 @@ public class BalatroCardVisual : MonoBehaviour
         if(scaleAnimations)
             transform.DOScale(scaleOnSelect, scaleTransition).SetEase(scaleEase);
             
-        visualShadow.localPosition += (-Vector3.up * shadowOffset);
+        VisualShadow.localPosition += (-Vector3.up * shadowOffset);
         shadowCanvas.overrideSorting = false;
     }
 

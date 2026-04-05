@@ -11,7 +11,7 @@ public interface ICardInteraction
     /// <param name="sourceCard">源卡牌</param>
     /// <param name="targetCard">目标卡牌（可能为空）</param>
     /// <returns>是否可以交互</returns>
-    bool validateInteract(Card sourceCard, Card targetCard = null);
+    bool ValidateInteract(Card sourceCard, Card targetCard = null);
     
     /// <summary>
     /// 执行卡牌交互（假设已通过CanInteract验证）

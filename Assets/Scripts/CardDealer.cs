@@ -8,43 +8,43 @@ public class CardDealer : MonoBehaviour
 {
     [Header("References")]
     [Tooltip("手牌区域的父节点（BottomPanel_HandAreat）")]
-    public Transform handAreaParent;
+    public Transform HandAreaParent;
     
     [Header("Data Source Configuration")]
     [Tooltip("数据源实例（自动查找或手动指定）")]
-    public ICardDataSource dataSource;
+    public ICardDataSource DataSource;
     
-    private CardObjectProvider _cardProvider;
+    private CardObjectProvider cardProvider;
 
     /// <summary>
     /// 单例实例
     /// </summary>
-    private static CardDealer _instance;
+    private static CardDealer instance;
     public static CardDealer Instance
     {
         get
         {
-            if (_instance == null)
+            if (instance == null)
             {
-                _instance = FindAnyObjectByType<CardDealer>();
-                if (_instance == null)
+                instance = FindAnyObjectByType<CardDealer>();
+                if (instance == null)
                 {
                     Debug.LogError("CardDealer 未找到！请确保场景中存在 CardDealer 对象。");
                 }
             }
-            return _instance;
+            return instance;
         }
     }
 
     void Awake()
     {
-        if (_instance != null && _instance != this)
+        if (instance != null && instance != this)
         {
             Destroy(gameObject);
             return;
         }
         
-        _instance = this;
+        instance = this;
     }
 
     void Start()
@@ -62,24 +62,23 @@ public class CardDealer : MonoBehaviour
     private void InitializeDataSource()
     {
         // 1. 如果未手动指定数据源，创建默认的 SO 数据源
-        if (dataSource == null)
+        if (DataSource == null)
         {
             var soDataSource = new ScriptableObjectDataSource();
             soDataSource.PreloadAll();
-            dataSource = soDataSource;
+            DataSource = soDataSource;
             Debug.Log("[CardDealer] 使用默认 ScriptableObjectDataSource");
         }
         
         // 2. 获取卡牌对象提供者单例
-        _cardProvider = CardObjectProvider.Instance;
-        if (_cardProvider == null)
+        cardProvider = CardObjectProvider.Instance;
+        if (cardProvider == null)
         {
             Debug.LogError("[CardDealer] 无法获取 CardObjectProvider 实例！");
+            return;
         }
-        else
-        {
-            Debug.Log("[CardDealer] 成功获取 CardObjectProvider");
-        }
+
+        Debug.Log("[CardDealer] 成功获取 CardObjectProvider");
     }
 
     /// <summary>
@@ -87,13 +86,13 @@ public class CardDealer : MonoBehaviour
     /// </summary>
     public void DealCardsForTurn()
     {
-        if (handAreaParent == null)
+        if (HandAreaParent == null)
         {
-            Debug.LogError("Hand Area Parent 未设置！请在 Inspector 中指定 BottomPanel_HandAreat 节点。");
+            Debug.LogError("Hand Area Parent 未设置！请在 Inspector 中指定 BottomPanel_HandArea 节点。");
             return;
         }
         
-        if (_cardProvider == null)
+        if (cardProvider == null)
         {
             Debug.LogError("CardFactory 未初始化！");
             return;
@@ -103,7 +102,7 @@ public class CardDealer : MonoBehaviour
         ClearHandArea();
         
         // 2. 从数据源加载并发放卡牌（示例：发放所有 Action 类型卡牌）
-        var actionCards = dataSource.LoadAllCardsByCategory<ActionData>(CardCategory.Action);
+        var actionCards = DataSource.LoadAllCardsByCategory<ActionData>(CardCategory.Action);
         
         Debug.Log($"[CardDealer] 找到 {actionCards.Count} 张 Action 卡牌数据");
         
@@ -123,16 +122,15 @@ public class CardDealer : MonoBehaviour
             string spriteName = cardData.CardImage != null ? cardData.CardImage.name : "null";
             // Debug.Log($"[CardDealer] 尝试创建卡牌: {cardData.CardId} - {cardData.CardName}, Sprite={spriteName}");
             
-            var card = _cardProvider.CreateObject(cardData, handAreaParent);
+            var card = cardProvider.CreateObject(cardData, HandAreaParent);
             if (card != null)
             {
                 spawnedCount++;
+                continue;
             }
-            else
-            {
-                failedCount++;
-                Debug.LogError($"[CardDealer] ✗ 创建失败: {cardData.CardId}");
-            }
+
+            failedCount++;
+            Debug.LogError($"[CardDealer] ✗ 创建失败: {cardData.CardId}");
         }
         
         Debug.Log($"[CardDealer] 发牌完成 - 成功: {spawnedCount}, 失败: {failedCount}");
@@ -153,12 +151,12 @@ public class CardDealer : MonoBehaviour
     /// </summary>
     private void ClearHandArea()
     {
-        if (handAreaParent == null) return;
+        if (HandAreaParent == null) return;
         
         // 销毁所有子对象
-        for (int i = handAreaParent.childCount - 1; i >= 0; i--)
+        for (int i = HandAreaParent.childCount - 1; i >= 0; i--)
         {
-            Destroy(handAreaParent.GetChild(i).gameObject);
+            Destroy(HandAreaParent.GetChild(i).gameObject);
         }
         
         Debug.Log("[CardDealer] 手牌区域已清空");

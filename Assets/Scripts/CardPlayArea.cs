@@ -11,11 +11,7 @@ public class CardPlayArea : MonoBehaviour, IDropHandler
     {
         // 获取拖拽的卡牌对象
         Card draggedCard = eventData.pointerDrag?.GetComponent<Card>();
-        
-        if (draggedCard == null)
-        {
-            return;
-        }
+        if (draggedCard == null) return;
         
         // 查找 CardInteractionManager
         CardInteractionManager interactionManager = FindAnyObjectByType<CardInteractionManager>();
@@ -30,14 +26,11 @@ public class CardPlayArea : MonoBehaviour, IDropHandler
         
         if (result)
         {
-            // 交互成功，销毁卡牌
             Destroy(draggedCard.gameObject);
+            return;
         }
-        else
-        {
-            // 交互失败，返回原位
-            draggedCard.ReturnToOriginalPosition();
-        }
+
+        draggedCard.ReturnToOriginalPosition();
     }
 
     /// <summary>
@@ -47,13 +40,12 @@ public class CardPlayArea : MonoBehaviour, IDropHandler
     public void EndTurn()
     {
         // 委托给 GameManager 处理回合结束逻辑
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.EndTurn();
-        }
-        else
+        if (GameManager.Instance == null)
         {
             Debug.LogError("GameManager 未找到，无法结束回合！");
+            return;
         }
+
+        GameManager.Instance.EndTurn();
     }
 }

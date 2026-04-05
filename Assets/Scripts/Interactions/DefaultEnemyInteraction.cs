@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class DefaultEnemyInteraction : ICardInteraction
 {
-    public bool validateInteract(Card sourceCard, Card targetCard = null)
+    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
         // 敌人卡通常作为目标，不作为源卡牌主动交互
         Debug.LogWarning("[DefaultEnemyInteraction] 敌人卡不应作为源卡牌发起交互");

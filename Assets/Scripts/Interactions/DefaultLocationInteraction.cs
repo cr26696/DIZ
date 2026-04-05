@@ -5,7 +5,7 @@ using UnityEngine;
 /// </summary>
 public class DefaultLocationInteraction : ICardInteraction
 {
-    public bool validateInteract(Card sourceCard, Card targetCard = null)
+    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
         // 场景卡通常作为目标或独立使用
         Debug.LogWarning("[DefaultLocationInteraction] 场景卡交互逻辑待实现");

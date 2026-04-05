@@ -18,7 +18,7 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
 
     [Header("Spawn Settings")]
     [SerializeField] private int cardsToSpawn = 8;
-    public List<BalatroCard> cards;
+    public List<BalatroCard> Cards;
 
     bool isCrossing = false;
     [SerializeField] private bool tweenCardReturn = true;
@@ -35,11 +35,11 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
         // }
 
         rect = GetComponent<RectTransform>();
-        cards = GetComponentsInChildren<BalatroCard>().ToList();
+        Cards = GetComponentsInChildren<BalatroCard>().ToList();
 
         int cardCount = 0;
 
-        foreach (BalatroCard card in cards)
+        foreach (BalatroCard card in Cards)
         {
             card.PointerEnterEvent.AddListener(CardPointerEnter);
             card.PointerExitEvent.AddListener(CardPointerExit);
@@ -54,10 +54,10 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
         IEnumerator Frame()
         {
             yield return new WaitForSecondsRealtime(.1f);
-            for (int i = 0; i < cards.Count; i++)
+            for (int i = 0; i < Cards.Count; i++)
             {
-                if (cards[i].cardVisual != null)
-                    cards[i].cardVisual.UpdateIndex(transform.childCount);
+                if (Cards[i].CardVisual != null)
+                    Cards[i].CardVisual.UpdateIndex(transform.childCount);
             }
         }
     }
@@ -120,7 +120,7 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
         if (selectedCard == null)
             return;
 
-        selectedCard.transform.DOLocalMove(selectedCard.selected ? new Vector3(0,selectedCard.selectionOffset,0) : Vector3.zero, tweenCardReturn ? .15f : 0).SetEase(Ease.OutBack);
+        selectedCard.transform.DOLocalMove(selectedCard.Selected ? new Vector3(0,selectedCard.SelectionOffset,0) : Vector3.zero, tweenCardReturn ? .15f : 0).SetEase(Ease.OutBack);
 
         rect.sizeDelta += Vector2.right;
         rect.sizeDelta -= Vector2.right;
@@ -146,14 +146,14 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
             if (hoveredCard != null)
             {
                 Destroy(hoveredCard.transform.parent.gameObject);
-                cards.Remove(hoveredCard);
+                Cards.Remove(hoveredCard);
 
             }
         }
 
         if (Input.GetMouseButtonDown(1))
         {
-            foreach (BalatroCard card in cards)
+            foreach (BalatroCard card in Cards)
             {
                 card.Deselect();
             }
@@ -165,21 +165,21 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
         if (isCrossing)
             return;
 
-        for (int i = 0; i < cards.Count; i++)
+        for (int i = 0; i < Cards.Count; i++)
         {
 
-            if (selectedCard.transform.position.x > cards[i].transform.position.x)
+            if (selectedCard.transform.position.x > Cards[i].transform.position.x)
             {
-                if (selectedCard.ParentIndex() < cards[i].ParentIndex())
+                if (selectedCard.ParentIndex() < Cards[i].ParentIndex())
                 {
                     Swap(i);
                     break;
                 }
             }
 
-            if (selectedCard.transform.position.x < cards[i].transform.position.x)
+            if (selectedCard.transform.position.x < Cards[i].transform.position.x)
             {
-                if (selectedCard.ParentIndex() > cards[i].ParentIndex())
+                if (selectedCard.ParentIndex() > Cards[i].ParentIndex())
                 {
                     Swap(i);
                     break;
@@ -193,24 +193,24 @@ public class BalatroHorizontalCardHolder : MonoBehaviour
         isCrossing = true;
 
         Transform focusedParent = selectedCard.transform.parent;
-        Transform crossedParent = cards[index].transform.parent;
+        Transform crossedParent = Cards[index].transform.parent;
 
-        cards[index].transform.SetParent(focusedParent);
-        cards[index].transform.localPosition = cards[index].selected ? new Vector3(0, cards[index].selectionOffset, 0) : Vector3.zero;
+        Cards[index].transform.SetParent(focusedParent);
+        Cards[index].transform.localPosition = Cards[index].Selected ? new Vector3(0, Cards[index].SelectionOffset, 0) : Vector3.zero;
         selectedCard.transform.SetParent(crossedParent);
 
         isCrossing = false;
 
-        if (cards[index].cardVisual == null)
+        if (Cards[index].CardVisual == null)
             return;
 
-        bool swapIsRight = cards[index].ParentIndex() > selectedCard.ParentIndex();
-        cards[index].cardVisual.Swap(swapIsRight ? -1 : 1);
+        bool swapIsRight = Cards[index].ParentIndex() > selectedCard.ParentIndex();
+        Cards[index].CardVisual.Swap(swapIsRight ? -1 : 1);
 
         //Updated Visual Indexes
-        foreach (BalatroCard card in cards)
+        foreach (BalatroCard card in Cards)
         {
-            card.cardVisual.UpdateIndex(transform.childCount);
+            card.CardVisual.UpdateIndex(transform.childCount);
         }
     }
 

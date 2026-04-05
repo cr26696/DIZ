@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// 生命值能力组件：作为运行时 HP 的唯一写入入口
 /// </summary>
-public class HealthComponent : MonoBehaviour, IHealthComponent
+public class HealthComponent : MonoBehaviour, IHealthComponent, IComponentDataBridge
 {
     [SerializeField] private int maxHp = 1;
     [SerializeField] private int currentHp = 1;
