@@ -61,24 +61,21 @@ public class AttackOnEnemyInteraction : ICardInteraction
         // 消耗 AP
         GameManager.Instance.UpdatePlayerAP(-actionCard.Data.ApCost);
         
-        // 对目标敌人卡牌造成伤害（直接修改enemy卡的数据）
+        // 对目标敌人卡牌造成伤害（通过生命值能力组件）
         if (enemyCard != null && enemyCard.Data != null)
         {
             int damage = actionCard.Data.DamageValue;
-            enemyCard.Data.CurrentHp -= damage;
-            
-            Debug.Log($"[AttackOnEnemyInteraction] 攻击成功: {actionCard.Data.CardName} -> {enemyCard.Data.CardName}, 伤害: {damage}, 剩余HP: {enemyCard.Data.CurrentHp}/{enemyCard.Data.MaxHp}");
-            
-            // 刷新敌人卡牌UI显示
-            CardView enemyCardView = enemyCard.GetComponent<CardView>();
-            if (enemyCardView != null)
+            var healthComponent = enemyCard.GetComponent<IHealthComponent>();
+            if (healthComponent == null)
             {
-                enemyCardView.Refresh(enemyCard.Data);
+                Debug.LogError("[AttackOnEnemyInteraction] 目标缺少 IHealthComponent，无法执行伤害结算");
+                return false;
             }
-            else
-            {
-                Debug.LogWarning("[AttackOnEnemyInteraction] 未找到CardView组件，无法刷新UI");
-            }
+
+            healthComponent.ChangeHp(-damage);
+            int currentHp = healthComponent.CurrentHp;
+            
+            Debug.Log($"[AttackOnEnemyInteraction] 攻击成功: {actionCard.Data.CardName} -> {enemyCard.Data.CardName}, 伤害: {damage}, 剩余HP: {currentHp}/{healthComponent.MaxHp}");
             
             // 添加战斗日志
             if (BattleLogPanel.Instance != null)
@@ -87,7 +84,7 @@ public class AttackOnEnemyInteraction : ICardInteraction
             }
             
             // 检查敌人是否被击败
-            if (enemyCard.Data.CurrentHp <= 0)
+            if (currentHp <= 0)
             {
                 Debug.Log($"敌人 {enemyCard.Data.CardName} 被击败！");
                 

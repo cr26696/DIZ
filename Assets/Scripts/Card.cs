@@ -182,6 +182,30 @@ public abstract class Card<TData> : Card where TData : CardData
         
         _data = data;
         InitializeCard();  // 触发子类初始化逻辑
+        SyncComponentsFromData();
+        OnDataInitialized();
+    }
+
+    /// <summary>
+    /// 将注入的 CardData 同步到挂载的能力组件
+    /// </summary>
+    protected virtual void SyncComponentsFromData()
+    {
+        var components = GetComponents<MonoBehaviour>();
+        foreach (var component in components)
+        {
+            if (component is IComponentDataBridge bridge)
+            {
+                bridge.SyncFromCardData(_data);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 数据注入完成后回调，供子类触发变更事件
+    /// </summary>
+    protected virtual void OnDataInitialized()
+    {
     }
     
     protected override void InitializeCard()

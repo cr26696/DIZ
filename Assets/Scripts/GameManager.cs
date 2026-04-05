@@ -100,11 +100,22 @@ public class GameManager : MonoBehaviour
     {
         playerCard = FindAnyObjectByType<PlayerCard>();
     }
+
     public bool validPlayerCard()
     {
-        if (PlayerCard == null)
+        if (playerCard == null)
+        {
+            // 尝试重新查找，避免引用在场景切换或重建后失效
+            InitializePlayerCard();
+        }
+
+        if (playerCard == null)
+        {
             Debug.LogError("[GameManager] 未找到PlayerCard ！");
-        return PlayerCard == null;
+            return false;
+        }
+
+        return true;
     }
     #region Player Data Methods
     

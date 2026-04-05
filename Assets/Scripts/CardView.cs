@@ -30,6 +30,11 @@ public class CardView : MonoBehaviour
     [Tooltip("敌人卡生命值")]
     public TextMeshProUGUI enemyHealthText;
 
+    private PlayerCard _playerCard;
+    private EnemyCard _enemyCard;
+    private ActionCard _actionCard;
+    private IHealthComponent _healthComponent;
+
     void Awake()
     {
         // 优先使用 Inspector 关联的引用，若为空则尝试精确查找
@@ -41,6 +46,193 @@ public class CardView : MonoBehaviour
             
         if (descriptionText == null)
             descriptionText = transform.Find("DescriptionText")?.GetComponent<TextMeshProUGUI>();
+
+        _playerCard = GetComponent<PlayerCard>();
+        _enemyCard = GetComponent<EnemyCard>();
+        _actionCard = GetComponent<ActionCard>();
+        _healthComponent = GetComponent<IHealthComponent>();
+    }
+
+    void OnEnable()
+    {
+        BindCardEvents();
+        SyncCurrentData();
+    }
+
+    void OnDisable()
+    {
+        UnbindCardEvents();
+    }
+
+    private void BindCardEvents()
+    {
+        if (_playerCard != null)
+        {
+            _playerCard.CardNameChanged += HandleCardNameChanged;
+            _playerCard.DescriptionChanged += HandleDescriptionChanged;
+            _playerCard.CardImageChanged += HandleCardImageChanged;
+            _playerCard.ApChanged += HandleApChanged;
+            _playerCard.MaxApChanged += HandleMaxApChanged;
+            _playerCard.AttackChanged += HandleAttackChanged;
+            _playerCard.DefenseChanged += HandleDefenseChanged;
+        }
+
+        if (_enemyCard != null)
+        {
+            _enemyCard.CardNameChanged += HandleCardNameChanged;
+            _enemyCard.DescriptionChanged += HandleDescriptionChanged;
+            _enemyCard.CardImageChanged += HandleCardImageChanged;
+            _enemyCard.AttackChanged += HandleAttackChanged;
+            _enemyCard.DefenseChanged += HandleDefenseChanged;
+        }
+
+        if (_healthComponent != null)
+        {
+            _healthComponent.HpChanged += HandleHpChanged;
+            _healthComponent.MaxHpChanged += HandleMaxHpChanged;
+        }
+
+        if (_actionCard != null)
+        {
+            _actionCard.CardNameChanged += HandleCardNameChanged;
+            _actionCard.DescriptionChanged += HandleDescriptionChanged;
+            _actionCard.CardImageChanged += HandleCardImageChanged;
+            _actionCard.ApCostChanged += HandleApCostChanged;
+            _actionCard.DamageValueChanged += HandleDamageValueChanged;
+            _actionCard.HealValueChanged += HandleHealValueChanged;
+        }
+    }
+
+    private void UnbindCardEvents()
+    {
+        if (_playerCard != null)
+        {
+            _playerCard.CardNameChanged -= HandleCardNameChanged;
+            _playerCard.DescriptionChanged -= HandleDescriptionChanged;
+            _playerCard.CardImageChanged -= HandleCardImageChanged;
+            _playerCard.ApChanged -= HandleApChanged;
+            _playerCard.MaxApChanged -= HandleMaxApChanged;
+            _playerCard.AttackChanged -= HandleAttackChanged;
+            _playerCard.DefenseChanged -= HandleDefenseChanged;
+        }
+
+        if (_enemyCard != null)
+        {
+            _enemyCard.CardNameChanged -= HandleCardNameChanged;
+            _enemyCard.DescriptionChanged -= HandleDescriptionChanged;
+            _enemyCard.CardImageChanged -= HandleCardImageChanged;
+            _enemyCard.AttackChanged -= HandleAttackChanged;
+            _enemyCard.DefenseChanged -= HandleDefenseChanged;
+        }
+
+        if (_healthComponent != null)
+        {
+            _healthComponent.HpChanged -= HandleHpChanged;
+            _healthComponent.MaxHpChanged -= HandleMaxHpChanged;
+        }
+
+        if (_actionCard != null)
+        {
+            _actionCard.CardNameChanged -= HandleCardNameChanged;
+            _actionCard.DescriptionChanged -= HandleDescriptionChanged;
+            _actionCard.CardImageChanged -= HandleCardImageChanged;
+            _actionCard.ApCostChanged -= HandleApCostChanged;
+            _actionCard.DamageValueChanged -= HandleDamageValueChanged;
+            _actionCard.HealValueChanged -= HandleHealValueChanged;
+        }
+    }
+
+    private void HandleCardNameChanged(string newName)
+    {
+        if (nameText != null)
+            nameText.text = newName;
+    }
+
+    private void HandleDescriptionChanged(string newDescription)
+    {
+        if (descriptionText != null)
+            descriptionText.text = newDescription;
+    }
+
+    private void HandleCardImageChanged(Sprite newSprite)
+    {
+        if (cardImage != null)
+        {
+            cardImage.sprite = newSprite;
+            cardImage.enabled = (newSprite != null);
+        }
+    }
+
+    private void HandleHpChanged(int _)
+    {
+        if (_healthComponent == null)
+            return;
+
+        if (_playerCard != null && playerHpText != null)
+            playerHpText.text = $"{_healthComponent.CurrentHp}/{_healthComponent.MaxHp}";
+
+        if (_enemyCard != null && enemyHealthText != null)
+            enemyHealthText.text = _healthComponent.CurrentHp.ToString();
+    }
+
+    private void HandleMaxHpChanged(int _)
+    {
+        HandleHpChanged(_);
+    }
+
+    private void HandleApChanged(int _)
+    {
+        if (_playerCard != null && _playerCard.Data != null && playerApText != null)
+            playerApText.text = $"{_playerCard.Data.CurrentAp}/{_playerCard.Data.MaxAp}";
+    }
+
+    private void HandleMaxApChanged(int _)
+    {
+        HandleApChanged(_);
+    }
+
+    private void HandleAttackChanged(int _)
+    {
+        if (_enemyCard != null && _enemyCard.Data != null && enemyAttackText != null)
+            enemyAttackText.text = _enemyCard.Data.Attack.ToString();
+    }
+
+    private void HandleDefenseChanged(int _)
+    {
+    }
+
+    private void HandleApCostChanged(int _)
+    {
+        if (_actionCard != null && _actionCard.Data != null && actionCostText != null)
+            actionCostText.text = $"Cost: {_actionCard.Data.ApCost}";
+    }
+
+    private void HandleDamageValueChanged(int _)
+    {
+    }
+
+    private void HandleHealValueChanged(int _)
+    {
+    }
+
+    private void SyncCurrentData()
+    {
+        if (_playerCard != null && _playerCard.Data != null)
+        {
+            Refresh(_playerCard.Data);
+            return;
+        }
+
+        if (_enemyCard != null && _enemyCard.Data != null)
+        {
+            Refresh(_enemyCard.Data);
+            return;
+        }
+
+        if (_actionCard != null && _actionCard.Data != null)
+        {
+            Refresh(_actionCard.Data);
+        }
     }
 
     /// <summary>

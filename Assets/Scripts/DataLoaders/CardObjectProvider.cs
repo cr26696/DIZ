@@ -110,13 +110,8 @@ public class CardObjectProvider : MonoBehaviour
             methodInfo.Invoke(cardComponent, new object[] { data });
         }
         
-        // 5. 触发 UI 刷新
-        var cardView = cardObj.GetComponent<CardView>();
-        if (cardView != null)
-        {
-            cardView.Refresh(data);
-        }
-        else
+        // 5. UI 由 Card 内事件驱动刷新，CardView 订阅后自动更新
+        if (cardObj.GetComponent<CardView>() == null)
         {
             Debug.LogWarning($"[CardObjectProvider] 卡牌 {data.CardId} 缺少 CardView 组件，UI 将不会显示");
         }
