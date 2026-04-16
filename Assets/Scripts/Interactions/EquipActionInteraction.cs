@@ -1,44 +1,50 @@
 using UnityEngine;
 
 /// <summary>
-/// 装备行动交互策略。
+/// 装备行动交互策略（占位符，可根据需求扩展）
 /// </summary>
-public class EquipActionInteraction : ActionCardInteractionBase
+public class EquipActionInteraction : ICardInteraction
 {
-    public override bool ValidateInteract(Card sourceCard, Card targetCard = null)
+    public bool ValidateInteract(Card sourceCard, Card targetCard = null)
     {
-        if (!TryGetActionCard(sourceCard, ActionType.Equip, out var actionCard))
-        {
+        if (!(sourceCard is ActionCard actionCard))
             return false;
-        }
-
-        if (!HasPlayerAp(GameManager.Instance, actionCard.Data.ApCost))
-        {
+        
+        if (actionCard.Data.ActionType != ActionType.Equip)
             return false;
-        }
 
+        // 检查玩家AP是否足够
+        if (GameManager.Instance == null || GameManager.Instance.PlayerCard == null)
+            return false;
+
+        if (GameManager.Instance.PlayerCard.Data.CurrentAp < actionCard.Data.ApCost)
+            return false;
+        
+        // TODO: 添加装备逻辑的验证条件
         return true;
     }
 
-    public override bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
+    public bool ExecuteInteraction(Card sourceCard, Card targetCard = null)
     {
         if (!ValidateInteract(sourceCard, targetCard))
         {
+            Debug.LogWarning("[EquipActionInteraction] AP不足或交互条件不满足，取消释放卡牌");
             return false;
         }
 
-        if (!TryGetActionCard(sourceCard, ActionType.Equip, out var actionCard))
-        {
-            return false;
-        }
-
-        var gameManager = GameManager.Instance;
-        var context = new CardUseContext(sourceCard, targetCard, gameManager, gameManager.PlayerCard);
-        if (!ExecuteEffects(context, new SpendActionPointsEffect(), new LogActionUseEffect("Player used Equip Card")))
-        {
-            return false;
-        }
-
+        var actionCard = sourceCard as ActionCard;
+        
+        // 消耗 AP
+        GameManager.Instance.UpdatePlayerAP(-actionCard.Data.ApCost);
+        
+        // TODO: 执行装备逻辑
+        
+        Debug.Log($"[EquipActionInteraction] 执行装备行动: {actionCard.Data.CardName}, 装备ID: {actionCard.Data.EquipmentId}");
+        
+        // 添加战斗日志
+        if (BattleLogPanel.Instance != null)
+            BattleLogPanel.Instance.AddLogEntry($"Player used Equip Card: {actionCard.Data.CardName}");
+        
         return true;
     }
 }
